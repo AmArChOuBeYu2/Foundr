@@ -58,40 +58,49 @@ export default function ResearchListPage() {
   });
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-border pb-5">
+    <div className="mx-auto max-w-6xl space-y-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-border/70 pb-5">
         <div>
           <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
             Workflow Runs
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground">Research</h1>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground">
+            Research Workspace
+          </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Track live research pipelines, paused approval checkpoints, and completed runs.
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <Button variant="outline" size="sm" onClick={refreshRuns} disabled={loading}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={refreshRuns}
+            disabled={loading}
+            className="h-9 rounded-xl border-border bg-secondary/75"
+          >
             <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${loading ? "animate-spin" : ""}`} />
             Refresh
           </Button>
-          <Button asChild size="sm">
-            <Link href="/new">
-              <Plus className="h-3.5 w-3.5 mr-1.5" />
-              New Research
-            </Link>
-          </Button>
+          <Link
+            href="/new"
+            className="cosmic-btn-primary inline-flex h-9 items-center gap-1.5 rounded-xl px-4 text-xs font-semibold"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            New Research
+          </Link>
         </div>
       </div>
 
       {error && (
-        <Alert variant="destructive">
+        <Alert variant="destructive" className="rounded-2xl">
           <AlertCircle className="h-4 w-4" />
           <AlertTitle>Unable to load research runs</AlertTitle>
           <AlertDescription className="text-xs">{error}</AlertDescription>
         </Alert>
       )}
 
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter research runs">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Filter research runs">
         {[
           { key: "all", label: `All (${runs.length})` },
           {
@@ -106,56 +115,64 @@ export default function ResearchListPage() {
             key: "completed",
             label: `Completed (${runs.filter((r) => r.status === "completed").length})`,
           },
-        ].map((tab) => (
-          <Button
-            key={tab.key}
-            type="button"
-            size="sm"
-            variant={filter === tab.key ? "default" : "outline"}
-            onClick={() => setFilter(tab.key as typeof filter)}
-            className="text-xs"
-          >
-            {tab.label}
-          </Button>
-        ))}
+        ].map((tab) => {
+          const active = filter === tab.key;
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => setFilter(tab.key as typeof filter)}
+              className={`h-8 rounded-xl border px-3 text-xs font-medium transition-all ${
+                active
+                  ? "cosmic-btn-primary"
+                  : "border-border bg-secondary/70 text-foreground hover:border-primary/40"
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
       </div>
 
       {loading ? (
         <div className="space-y-3">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="h-20 rounded-xl border border-border bg-card animate-pulse" />
+            <div key={i} className="cosmic-card h-20 animate-pulse" />
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-xl border border-border bg-card py-12 px-4 text-center">
-          <FlaskConical className="mx-auto h-7 w-7 text-muted-foreground/60" aria-hidden="true" />
+        <div className="cosmic-card py-12 px-4 text-center">
+          <FlaskConical className="mx-auto h-7 w-7 text-primary/70" aria-hidden="true" />
           <p className="mt-3 text-sm font-medium text-foreground">No matching research runs</p>
           <p className="mt-1 text-xs text-muted-foreground">
             Start a new research brief to gather live evidence for your venture.
           </p>
-          <Button asChild size="sm" className="mt-4">
-            <Link href="/new">New Research</Link>
-          </Button>
+          <Link
+            href="/new"
+            className="cosmic-btn-primary mt-4 inline-flex h-9 items-center rounded-xl px-4 text-xs font-semibold"
+          >
+            New Research
+          </Link>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-border bg-card">
+        <div className="cosmic-card overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-muted/40 text-muted-foreground">
-              <tr className="border-b border-border">
-                <th className="py-3 px-4 font-semibold">Venture</th>
+            <thead className="bg-secondary/50 text-muted-foreground">
+              <tr className="border-b border-border/70">
+                <th className="py-3 px-5 font-semibold">Venture</th>
                 <th className="py-3 px-4 font-semibold">Status</th>
                 <th className="py-3 px-4 font-semibold hidden sm:table-cell">Updated</th>
-                <th className="py-3 px-4 font-semibold text-right">Next Step</th>
+                <th className="py-3 px-5 font-semibold text-right">Next Step</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border text-foreground">
+            <tbody className="divide-y divide-border/60 text-foreground">
               {filtered.map((run) => (
-                <tr key={run.id} className="hover:bg-muted/25 transition-colors">
-                  <td className="py-3.5 px-4">
+                <tr key={run.id} className="hover:bg-secondary/35 transition-colors">
+                  <td className="py-3.5 px-5">
                     <div className="font-semibold text-sm flex flex-wrap items-center gap-2">
                       <span>{run.venture?.name || "Venture Run"}</span>
                       {run.is_demo_fixture && (
-                        <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-amber-900 dark:bg-amber-950/60 dark:text-amber-300">
+                        <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase text-amber-700 dark:text-amber-300">
                           Sample
                         </span>
                       )}
@@ -172,13 +189,13 @@ export default function ResearchListPage() {
                   <td className="py-3.5 px-4 text-muted-foreground hidden sm:table-cell font-mono">
                     {new Date(run.updated_at).toLocaleDateString()}
                   </td>
-                  <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                  <td className="py-3.5 px-5 text-right whitespace-nowrap">
                     <div className="inline-flex items-center gap-3">
                       <Link
                         href={`/research/${run.id}`}
                         className="font-medium text-muted-foreground hover:text-foreground hover:underline"
                       >
-                        Progress
+                        Pipeline
                       </Link>
                       {run.status === "awaiting_human_review" && (
                         <Link
@@ -192,7 +209,7 @@ export default function ResearchListPage() {
                       {run.report_id && (
                         <Link
                           href={`/reports/${run.report_id}`}
-                          className="font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
+                          className="font-semibold text-emerald-600 dark:text-lime-400 hover:underline"
                         >
                           Report
                         </Link>

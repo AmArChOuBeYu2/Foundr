@@ -35,9 +35,9 @@ export function ThemeToggle({
   const label = !mounted
     ? "Theme"
     : theme === "system"
-      ? `System (${resolvedTheme === "dark" ? "Dark" : "Light"})`
+      ? `System (${resolvedTheme === "dark" ? "Cosmic" : "Light"})`
       : theme === "dark"
-        ? "Dark"
+        ? "Cosmic Dark"
         : "Light";
 
   const Icon = !mounted
@@ -48,8 +48,8 @@ export function ThemeToggle({
 
   const baseClass =
     variant === "landing"
-      ? "border-border/80 bg-card/80 text-foreground hover:bg-muted"
-      : "border-sidebar-border bg-card/60 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground";
+      ? "border-border bg-card/80 text-foreground hover:border-primary/40 hover:bg-accent/50"
+      : "border-border bg-secondary/70 text-foreground hover:border-primary/40 hover:bg-accent/60";
 
   return (
     <button
@@ -57,11 +57,11 @@ export function ThemeToggle({
       onClick={cycleTheme}
       aria-label={`Switch theme (current: ${label})`}
       title={`Theme: ${label} — click to switch`}
-      className={`inline-flex items-center justify-center gap-2 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${baseClass} ${
-        compact ? "h-8 w-8 px-0" : "h-8"
+      className={`inline-flex items-center justify-center gap-2 rounded-xl border px-2.5 py-1.5 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${baseClass} ${
+        compact ? "h-9 w-9 px-0" : "h-9"
       }`}
     >
-      <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+      <Icon className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
       {!compact && <span className="truncate">{label}</span>}
     </button>
   );

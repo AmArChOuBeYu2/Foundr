@@ -1,3 +1,4 @@
+import { ChevronDown } from "lucide-react";
 import { SourceLinks } from "./source-links";
 import { EvidenceBadge } from "./status-badge";
 import type { ResearchFinding } from "@/lib/types";
@@ -7,18 +8,18 @@ export function EvidenceCard({ finding }: { finding: ResearchFinding }) {
 
   return (
     <article
-      className={`rounded-lg border border-border border-l-2 bg-card p-4 sm:p-5 transition-colors ${
+      className={`cosmic-card cosmic-card-interactive border-l-[3px] p-4 sm:p-5 ${
         finding.evidence_status === "unverified"
           ? "border-l-rose-500"
           : finding.evidence_status === "partially_verified"
-            ? "border-l-amber-500"
-            : "border-l-emerald-500"
+            ? "border-l-amber-400"
+            : "border-l-emerald-500 dark:border-l-lime-400"
       }`}
     >
       <div className="flex flex-wrap items-start justify-between gap-2.5">
         <h4 className="text-sm font-semibold text-foreground leading-snug">{finding.title}</h4>
         <div className="flex items-center gap-2 shrink-0">
-          <span className="rounded border border-border bg-muted/50 px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
+          <span className="rounded-full border border-border bg-secondary/70 px-2.5 py-0.5 font-mono text-[11px] font-medium text-muted-foreground">
             {Math.round(finding.confidence_score * 100)}% conf.
           </span>
           <EvidenceBadge status={finding.evidence_status} />
@@ -29,10 +30,10 @@ export function EvidenceCard({ finding }: { finding: ResearchFinding }) {
 
       {finding.assumptions.length > 0 && (
         <div
-          className={`mt-3 rounded-md border px-3 py-2 text-xs ${
+          className={`mt-3 rounded-xl border px-3.5 py-2.5 text-xs ${
             uncertain
-              ? "border-amber-200/80 bg-amber-50/60 text-amber-950 dark:border-amber-900/50 dark:bg-amber-950/25 dark:text-amber-200"
-              : "border-border bg-muted/40 text-muted-foreground"
+              ? "border-amber-400/35 bg-amber-500/10 text-amber-950 dark:text-amber-200"
+              : "border-border bg-secondary/45 text-muted-foreground"
           }`}
         >
           <span className="font-semibold">Assumptions &amp; Missing Information:</span>
@@ -45,25 +46,27 @@ export function EvidenceCard({ finding }: { finding: ResearchFinding }) {
       )}
 
       {finding.founder_note && (
-        <div className="mt-3 rounded-md border border-primary/25 bg-accent/60 px-3 py-2 text-xs text-accent-foreground">
-          <span className="font-semibold">Founder Note:</span> {finding.founder_note}
+        <div className="mt-3 rounded-xl border border-primary/30 bg-primary/10 px-3.5 py-2.5 text-xs text-foreground">
+          <span className="font-semibold text-primary">Founder Note:</span> {finding.founder_note}
         </div>
       )}
 
-      {finding.rationale && (
-        <details className="mt-3 text-xs text-muted-foreground">
-          <summary className="cursor-pointer font-medium hover:text-foreground select-none">
-            Evidence rationale
-          </summary>
-          <p className="mt-1.5 rounded-md border border-border bg-muted/40 px-3 py-2 leading-relaxed">
-            {finding.rationale}
-          </p>
-        </details>
-      )}
-
-      <div className="mt-3">
-        <SourceLinks sources={finding.sources} />
-      </div>
+      <details className="group mt-3">
+        <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground select-none">
+          <ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180 text-primary" />
+          <span>
+            Sources ({finding.sources.length}){finding.rationale ? " & evidence rationale" : ""}
+          </span>
+        </summary>
+        <div className="mt-2.5 space-y-2.5">
+          {finding.rationale && (
+            <p className="rounded-xl border border-border bg-secondary/50 px-3.5 py-2.5 text-xs leading-relaxed text-muted-foreground">
+              {finding.rationale}
+            </p>
+          )}
+          <SourceLinks sources={finding.sources} />
+        </div>
+      </details>
     </article>
   );
 }

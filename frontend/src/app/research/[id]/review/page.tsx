@@ -367,14 +367,14 @@ export default function HumanReviewPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 space-y-4">
+      <div className="mx-auto max-w-6xl space-y-4 py-4">
         <div className="flex items-center gap-3 text-sm text-muted-foreground">
           <Loader2 className="h-4 w-4 animate-spin text-primary" />
           Loading evidence workspace for founder review…
         </div>
-        <div className="grid gap-4 sm:grid-cols-5">
-          {[1, 2, 3, 4, 5].map((i) => (
-            <div key={i} className="h-20 rounded-xl border border-border bg-card animate-pulse" />
+        <div className="grid gap-4 sm:grid-cols-4">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="cosmic-card h-24 animate-pulse" />
           ))}
         </div>
       </div>
@@ -383,13 +383,13 @@ export default function HumanReviewPage() {
 
   if (error && !payload) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 space-y-4">
-        <Alert variant="destructive">
+      <div className="mx-auto max-w-4xl space-y-4 py-4">
+        <Alert variant="destructive" className="rounded-2xl">
           <AlertCircle className="h-4 w-4" />
           <AlertTitle>Unable to load review checkpoint</AlertTitle>
           <AlertDescription>{error}</AlertDescription>
         </Alert>
-        <Button asChild variant="outline" size="sm">
+        <Button asChild variant="outline" size="sm" className="rounded-xl">
           <Link href={`/research/${researchId}`}>Back to Research Progress</Link>
         </Button>
       </div>
@@ -401,10 +401,10 @@ export default function HumanReviewPage() {
   const canSubmit = payload.status === "awaiting_human_review";
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 space-y-6">
+    <div className="mx-auto max-w-6xl space-y-6">
       {payload.is_demo_fixture && (
-        <Alert className="border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-800/70 dark:bg-amber-950/30 dark:text-amber-200">
-          <FlaskConical className="h-4 w-4 text-amber-700 dark:text-amber-400" />
+        <Alert className="rounded-2xl border-amber-400/40 bg-amber-500/10 text-amber-950 dark:text-amber-200">
+          <FlaskConical className="h-4 w-4 text-amber-600 dark:text-amber-400" />
           <AlertTitle>Static sample preview</AlertTitle>
           <AlertDescription className="text-xs">
             You are reviewing labeled sample findings. Live web search and AI keys were not used.
@@ -413,7 +413,7 @@ export default function HumanReviewPage() {
       )}
 
       {/* Workspace Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between border-b border-border pb-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between border-b border-border/70 pb-5">
         <div className="min-w-0">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <Link
@@ -440,15 +440,15 @@ export default function HumanReviewPage() {
       </div>
 
       {notice && (
-        <Alert className="border-emerald-300 bg-emerald-50 text-emerald-950 dark:border-emerald-800/70 dark:bg-emerald-950/30 dark:text-emerald-200">
-          <ShieldCheck className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
+        <Alert className="rounded-2xl border-emerald-400/40 bg-emerald-500/10 text-emerald-950 dark:text-emerald-200">
+          <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-lime-400" />
           <AlertTitle>Revision completed</AlertTitle>
           <AlertDescription className="text-xs">{notice}</AlertDescription>
         </Alert>
       )}
 
       {error && (
-        <Alert variant="destructive">
+        <Alert variant="destructive" className="rounded-2xl">
           <AlertCircle className="h-4 w-4" />
           <AlertTitle>Unable to save review decision</AlertTitle>
           <AlertDescription className="text-xs">{error}</AlertDescription>
@@ -456,7 +456,7 @@ export default function HumanReviewPage() {
       )}
 
       {!canSubmit && (
-        <Alert className="border-border bg-muted/60 text-foreground">
+        <Alert className="rounded-2xl border-border bg-secondary/60 text-foreground">
           <AlertTitle className="text-sm font-medium">
             Review checkpoint resolved ({payload.status.replace(/_/g, " ")})
           </AlertTitle>
@@ -467,43 +467,43 @@ export default function HumanReviewPage() {
         </Alert>
       )}
 
-      {/* Evidence Telemetry Strip */}
+      {/* Cosmic Evidence Telemetry Strip */}
       <div className="grid gap-4 lg:grid-cols-12 items-stretch">
-        <div className="lg:col-span-8 rounded-xl border border-border bg-card overflow-hidden flex flex-col justify-between">
-          <div className="px-4 py-3 border-b border-border flex flex-wrap items-center justify-between gap-2">
+        <div className="cosmic-card lg:col-span-8 overflow-hidden flex flex-col justify-between">
+          <div className="px-5 py-3.5 border-b border-border/70 flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-semibold text-foreground flex items-center gap-2">
-              <AlertTriangle className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+              <AlertTriangle className="h-3.5 w-3.5 text-amber-500" />
               Evidence Verification Ledger
             </span>
-            <span className="font-mono text-[11px] text-muted-foreground">
+            <span className="rounded-full border border-border bg-secondary/70 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
               {payload.stats.total_findings} total claims
             </span>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-border flex-1">
-            <div className="p-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-border/70 flex-1">
+            <div className="p-4 sm:p-5">
               <div className="text-xs text-muted-foreground">Verified</div>
-              <div className="mt-1 text-2xl font-mono font-semibold text-emerald-700 dark:text-emerald-400">
+              <div className="mt-1.5 text-2xl font-mono font-bold text-emerald-600 dark:text-lime-400">
                 {payload.stats.verified_count}
               </div>
               <div className="mt-0.5 text-[11px] text-muted-foreground">2+ retrieved URLs</div>
             </div>
-            <div className="p-4">
+            <div className="p-4 sm:p-5">
               <div className="text-xs text-muted-foreground">Partially Verified</div>
-              <div className="mt-1 text-2xl font-mono font-semibold text-amber-700 dark:text-amber-400">
+              <div className="mt-1.5 text-2xl font-mono font-bold text-amber-600 dark:text-amber-400">
                 {payload.stats.partially_verified_count}
               </div>
               <div className="mt-0.5 text-[11px] text-muted-foreground">Single source / caveats</div>
             </div>
-            <div className="p-4">
+            <div className="p-4 sm:p-5">
               <div className="text-xs text-muted-foreground">Unverified</div>
-              <div className="mt-1 text-2xl font-mono font-semibold text-rose-700 dark:text-rose-400">
+              <div className="mt-1.5 text-2xl font-mono font-bold text-rose-600 dark:text-rose-400">
                 {payload.stats.unverified_count}
               </div>
               <div className="mt-0.5 text-[11px] text-muted-foreground">No linked source URL</div>
             </div>
-            <div className="p-4">
+            <div className="p-4 sm:p-5">
               <div className="text-xs text-muted-foreground">Leads / Investors</div>
-              <div className="mt-1 text-2xl font-mono font-semibold text-foreground">
+              <div className="mt-1.5 text-2xl font-mono font-bold text-foreground">
                 {payload.stats.total_leads} / {payload.stats.total_investors}
               </div>
               <div className="mt-0.5 text-[11px] text-muted-foreground">Candidate entities</div>
@@ -511,7 +511,7 @@ export default function HumanReviewPage() {
           </div>
         </div>
 
-        <div className="lg:col-span-4 rounded-xl border border-border bg-card p-4">
+        <div className="cosmic-card lg:col-span-4 p-4 sm:p-5">
           <div className="text-xs font-semibold text-foreground mb-1">
             Source Verification Breakdown
           </div>
@@ -523,14 +523,14 @@ export default function HumanReviewPage() {
         </div>
       </div>
 
-      {/* Main Signature Split Workspace: Left Triage Stream + Right Sticky Decision Rail */}
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px] items-start">
+      {/* Main Split Workspace: Left Triage Stream + Right Sticky Cosmic Decision Console */}
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_350px] items-start">
         <div className="min-w-0 space-y-5">
           {/* Scrutiny Filter Strip */}
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter evidence">
-              <span className="inline-flex items-center gap-1 text-xs text-muted-foreground mr-1">
-                <Filter className="h-3.5 w-3.5" aria-hidden="true" />
+            <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter evidence">
+              <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground mr-1">
+                <Filter className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                 Show:
               </span>
               {[
@@ -542,10 +542,10 @@ export default function HumanReviewPage() {
                   key={opt.key}
                   type="button"
                   onClick={() => setScrutinyFilter(opt.key as ScrutinyFilter)}
-                  className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
+                  className={`rounded-xl border px-3 py-1.5 text-xs font-medium transition-all ${
                     scrutinyFilter === opt.key
-                      ? "border-primary/40 bg-accent text-accent-foreground"
-                      : "border-border bg-card text-muted-foreground hover:text-foreground"
+                      ? "cosmic-btn-primary"
+                      : "border-border bg-secondary/70 text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   {opt.label}
@@ -555,21 +555,25 @@ export default function HumanReviewPage() {
           </div>
 
           <Tabs defaultValue="market" className="w-full">
-            <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 h-auto group-data-horizontal/tabs:h-auto p-1 gap-1 bg-muted/70">
+            <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 h-auto group-data-horizontal/tabs:h-auto rounded-2xl border border-border/80 bg-secondary/75 p-1.5 gap-1">
               {AGENT_TABS.map((tab) => {
                 const agent = payload.agent_results[tab.key];
                 const count = agent?.findings?.length || 0;
                 const unverified =
                   agent?.findings?.filter((f) => f.evidence_status === "unverified").length || 0;
                 return (
-                  <TabsTrigger key={tab.key} value={tab.key} className="text-xs sm:text-sm py-2 gap-1.5">
+                  <TabsTrigger
+                    key={tab.key}
+                    value={tab.key}
+                    className="rounded-xl text-xs sm:text-sm py-2 gap-1.5 data-active:bg-gradient-to-br data-active:from-violet-600 data-active:to-purple-700 data-active:text-white data-active:shadow-[0_0_16px_rgba(139,92,246,0.35)]"
+                  >
                     <span>
                       {tab.shortLabel} ({count})
                     </span>
                     {unverified > 0 && (
                       <span
                         title={`${unverified} unverified item(s)`}
-                        className="rounded px-1.5 py-0.5 font-mono text-[10px] bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300"
+                        className="rounded-full px-1.5 py-0.5 font-mono text-[10px] bg-rose-500/20 text-rose-700 dark:text-rose-200"
                       >
                         {unverified}!
                       </span>
@@ -601,11 +605,11 @@ export default function HumanReviewPage() {
               return (
                 <TabsContent key={tab.key} value={tab.key} className="space-y-4 mt-4">
                   {/* Track Summary & Unknowns */}
-                  <div className="rounded-xl border border-border bg-card p-4 sm:p-5 space-y-3">
+                  <div className="cosmic-card p-5 space-y-3">
                     <div className="text-sm font-semibold text-foreground">{tab.label} Summary</div>
                     <p className="text-sm leading-relaxed text-foreground/85">{agent.summary}</p>
                     {agent.unknowns.length > 0 && (
-                      <div className="rounded-md border border-amber-200 dark:border-amber-900/60 bg-amber-50/70 dark:bg-amber-950/25 p-3 text-xs text-amber-950 dark:text-amber-200">
+                      <div className="rounded-xl border border-amber-400/35 bg-amber-500/10 p-3.5 text-xs text-amber-950 dark:text-amber-200">
                         <span className="font-semibold">Explicit Unknowns &amp; Gaps:</span>
                         <ul className="mt-1 list-disc pl-4 space-y-0.5">
                           {agent.unknowns.map((u, idx) => (
@@ -618,21 +622,21 @@ export default function HumanReviewPage() {
 
                   {/* Competitor Matrix */}
                   {tab.key === "competitor" && agent.findings.length > 0 && (
-                    <div className="rounded-xl border border-border bg-card overflow-hidden">
-                      <div className="border-b border-border px-4 py-3 text-xs font-semibold text-foreground">
+                    <div className="cosmic-card overflow-hidden">
+                      <div className="border-b border-border/70 px-5 py-3 text-xs font-semibold text-foreground">
                         Competitor Comparison Matrix
                       </div>
                       <div className="overflow-x-auto">
                         <table className="w-full min-w-[540px] text-left text-xs border-collapse">
                           <thead>
-                            <tr className="border-b border-border bg-muted/40 text-muted-foreground">
+                            <tr className="border-b border-border/70 bg-secondary/50 text-muted-foreground">
                               <th className="py-2.5 px-4 font-medium">Competitor</th>
                               <th className="py-2.5 px-3 font-medium">Documented Pricing</th>
                               <th className="py-2.5 px-3 font-medium">Differentiation</th>
                               <th className="py-2.5 px-4 font-medium">Evidence</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-border text-foreground">
+                          <tbody className="divide-y divide-border/60 text-foreground">
                             {agent.findings.map((f) => {
                               const rejected = findingEdits[f.id]?.decision === "rejected";
                               return (
@@ -659,7 +663,7 @@ export default function HumanReviewPage() {
                   )}
 
                   {visibleFindings.length === 0 && (
-                    <div className="rounded-xl border border-border bg-card py-8 px-4 text-center text-sm text-muted-foreground">
+                    <div className="cosmic-card py-8 px-4 text-center text-sm text-muted-foreground">
                       {agent.findings.length === 0
                         ? `No ${tab.shortLabel.toLowerCase()} claims were retrieved from public sources. Request a targeted revision with refined guidance.`
                         : "No findings match the current filter."}
@@ -679,49 +683,49 @@ export default function HumanReviewPage() {
                     return (
                       <article
                         key={finding.id}
-                        className={`rounded-xl border border-border border-l-2 bg-card p-4 sm:p-5 space-y-3.5 transition-opacity ${
+                        className={`cosmic-card border-l-[3px] p-4 sm:p-5 space-y-3.5 transition-all ${
                           isRejected
-                            ? "border-l-muted-foreground/40 bg-muted/40 opacity-75"
+                            ? "border-l-muted-foreground/40 opacity-70"
                             : finding.evidence_status === "unverified"
                               ? "border-l-rose-500"
                               : finding.evidence_status === "partially_verified"
-                                ? "border-l-amber-500"
-                                : "border-l-emerald-500"
+                                ? "border-l-amber-400"
+                                : "border-l-emerald-500 dark:border-l-lime-400"
                         }`}
                       >
                         {/* Evidence Header + Triage Actions */}
-                        <div className="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-border/70">
+                        <div className="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-border/60">
                           <div className="flex flex-wrap items-center gap-2">
                             <EvidenceBadge status={finding.evidence_status} />
-                            <span className="rounded border border-border bg-muted/50 px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
+                            <span className="rounded-full border border-border bg-secondary/70 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
                               {Math.round(finding.confidence_score * 100)}% conf.
                             </span>
                             {isRejected ? (
                               <Badge
                                 variant="outline"
-                                className="border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 bg-background text-[11px]"
+                                className="rounded-full border-rose-400/40 text-rose-600 dark:text-rose-300 bg-rose-500/10 text-[11px]"
                               >
                                 Rejected · Excluded
                               </Badge>
                             ) : isEdited ? (
                               <Badge
                                 variant="outline"
-                                className="border-primary/40 text-primary bg-accent/60 text-[11px]"
+                                className="rounded-full border-primary/40 text-primary bg-primary/10 text-[11px]"
                               >
                                 Edited
                               </Badge>
                             ) : null}
                           </div>
 
-                          <div className="inline-flex items-center rounded-md border border-border bg-muted/30 p-0.5 gap-0.5">
+                          <div className="inline-flex items-center rounded-xl border border-border bg-secondary/65 p-1 gap-1">
                             <Button
                               type="button"
                               size="sm"
                               variant={edit?.decision === "approved" ? "default" : "ghost"}
                               className={
                                 edit?.decision === "approved"
-                                  ? "bg-emerald-700 hover:bg-emerald-600 text-white h-7 text-xs px-2.5"
-                                  : "h-7 text-xs px-2.5"
+                                  ? "rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white h-7 text-xs px-2.5"
+                                  : "rounded-lg h-7 text-xs px-2.5"
                               }
                               onClick={() => updateFinding(finding.id, { decision: "approved" })}
                               disabled={!canSubmit || submitting}
@@ -733,7 +737,7 @@ export default function HumanReviewPage() {
                               type="button"
                               size="sm"
                               variant={isEdited ? "default" : "ghost"}
-                              className="h-7 text-xs px-2.5"
+                              className="rounded-lg h-7 text-xs px-2.5"
                               onClick={() => updateFinding(finding.id, { decision: "edited" })}
                               disabled={!canSubmit || submitting}
                             >
@@ -744,7 +748,7 @@ export default function HumanReviewPage() {
                               type="button"
                               size="sm"
                               variant={isRejected ? "destructive" : "ghost"}
-                              className="h-7 text-xs px-2.5"
+                              className="rounded-lg h-7 text-xs px-2.5"
                               onClick={() => updateFinding(finding.id, { decision: "rejected" })}
                               disabled={!canSubmit || submitting}
                             >
@@ -756,11 +760,11 @@ export default function HumanReviewPage() {
 
                         {/* Claim & Evidence Summary */}
                         {isEdited ? (
-                          <div className="space-y-3 rounded-lg border border-primary/25 bg-accent/35 p-3.5">
+                          <div className="space-y-3 rounded-xl border border-primary/30 bg-primary/8 p-4">
                             <label className="text-xs font-semibold text-foreground block">
                               Claim Title (3–240 chars)
                               <Input
-                                className="mt-1.5 bg-background"
+                                className="mt-1.5 rounded-xl bg-background/80"
                                 minLength={3}
                                 maxLength={240}
                                 value={edit.editedTitle}
@@ -774,7 +778,7 @@ export default function HumanReviewPage() {
                               Evidence Summary (10–
                               {linkedLead ? 400 : linkedInvestor ? 1200 : 2500} chars)
                               <Textarea
-                                className="mt-1.5 bg-background"
+                                className="mt-1.5 rounded-xl bg-background/80"
                                 rows={3}
                                 minLength={10}
                                 maxLength={linkedLead ? 400 : linkedInvestor ? 1200 : 2500}
@@ -804,7 +808,7 @@ export default function HumanReviewPage() {
                         {linkedInvestor && (
                           <div className="flex flex-wrap items-center gap-1.5 text-xs">
                             {linkedInvestor.stage_focus.map((st) => (
-                              <Badge key={st} variant="outline" className="bg-background text-[11px]">
+                              <Badge key={st} variant="outline" className="rounded-full bg-secondary/70 text-[11px]">
                                 {st}
                               </Badge>
                             ))}
@@ -812,13 +816,13 @@ export default function HumanReviewPage() {
                               <Badge
                                 key={sec}
                                 variant="outline"
-                                className="bg-accent text-accent-foreground border-primary/20 text-[11px]"
+                                className="rounded-full bg-primary/12 text-primary border-primary/25 text-[11px]"
                               >
                                 {sec}
                               </Badge>
                             ))}
                             {linkedInvestor.geography_focus.map((geo) => (
-                              <Badge key={geo} variant="outline" className="bg-muted/60 text-[11px]">
+                              <Badge key={geo} variant="outline" className="rounded-full bg-secondary/60 text-[11px]">
                                 {geo}
                               </Badge>
                             ))}
@@ -837,7 +841,7 @@ export default function HumanReviewPage() {
                         )}
 
                         {linkedLead && (
-                          <div className="space-y-3 rounded-lg border border-border bg-muted/30 p-3.5">
+                          <div className="space-y-3 rounded-xl border border-border/80 bg-secondary/40 p-4">
                             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                               <span className="font-semibold text-foreground font-mono">
                                 Qualification Fit: {linkedLead.qualification_score}/100
@@ -855,7 +859,7 @@ export default function HumanReviewPage() {
                               )}
                             </div>
                             {linkedLead.qualification_breakdown.length > 0 && (
-                              <ul className="space-y-1.5 text-xs border-t border-border pt-2">
+                              <ul className="space-y-1.5 text-xs border-t border-border/70 pt-2.5">
                                 {linkedLead.qualification_breakdown.map((crit, idx) => (
                                   <li
                                     key={idx}
@@ -876,13 +880,13 @@ export default function HumanReviewPage() {
                                 ))}
                               </ul>
                             )}
-                            <div className="space-y-1.5 border-t border-border pt-2.5">
+                            <div className="space-y-1.5 border-t border-border/70 pt-2.5">
                               <label className="text-xs font-semibold text-foreground block">
                                 Draft Outreach (Editable · Never Auto-Sent)
                               </label>
                               <Textarea
                                 rows={3}
-                                className="bg-background text-xs"
+                                className="rounded-xl bg-background/80 text-xs"
                                 disabled={!canSubmit || submitting || isRejected}
                                 value={lEdit?.editedOutreachDraft ?? linkedLead.outreach_draft}
                                 onChange={(e) => updateLeadDraft(linkedLead.id, e.target.value)}
@@ -892,7 +896,7 @@ export default function HumanReviewPage() {
                         )}
 
                         {finding.assumptions.length > 0 && (
-                          <div className="rounded-md border border-amber-200/80 dark:border-amber-900/50 bg-amber-50/50 dark:bg-amber-950/20 px-3 py-2 text-xs text-amber-950 dark:text-amber-200">
+                          <div className="rounded-xl border border-amber-400/35 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-950 dark:text-amber-200">
                             <span className="font-semibold">Assumptions &amp; Missing Info:</span>{" "}
                             {finding.assumptions.join(" · ")}
                           </div>
@@ -904,9 +908,9 @@ export default function HumanReviewPage() {
                           {finding.rationale && !linkedLead ? (
                             <details className="text-xs text-muted-foreground flex-1 min-w-[200px]">
                               <summary className="cursor-pointer font-medium hover:text-foreground select-none">
-                                AI rationale
+                                Evidence rationale
                               </summary>
-                              <p className="mt-1.5 rounded-md border border-border bg-muted/40 px-3 py-2 leading-relaxed">
+                              <p className="mt-1.5 rounded-xl border border-border bg-secondary/50 px-3.5 py-2.5 leading-relaxed">
                                 {finding.rationale}
                               </p>
                             </details>
@@ -936,7 +940,7 @@ export default function HumanReviewPage() {
                             <label className="text-xs font-medium text-muted-foreground block">
                               Founder Note (applied to strategy synthesis)
                               <Input
-                                className="mt-1 text-xs bg-background"
+                                className="mt-1.5 rounded-xl text-xs bg-background/80"
                                 placeholder="Add validation context or priority guidance…"
                                 value={edit?.founderNote || ""}
                                 disabled={!canSubmit || submitting}
@@ -957,16 +961,16 @@ export default function HumanReviewPage() {
 
           {/* Audit Trail when revisions exist */}
           {payload.previous_reviews.length > 0 && (
-            <section className="rounded-xl border border-border bg-card overflow-hidden">
-              <div className="border-b border-border px-4 py-3 text-xs font-semibold text-foreground flex items-center gap-2">
-                <History className="h-3.5 w-3.5 text-muted-foreground" />
+            <section className="cosmic-card overflow-hidden">
+              <div className="border-b border-border/70 px-5 py-3 text-xs font-semibold text-foreground flex items-center gap-2">
+                <History className="h-3.5 w-3.5 text-primary" />
                 Review Audit Trail ({payload.previous_reviews.length})
               </div>
-              <div className="divide-y divide-border text-xs">
+              <div className="divide-y divide-border/60 text-xs">
                 {payload.previous_reviews.map((rev) => (
                   <div
                     key={rev.id}
-                    className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5"
+                    className="flex flex-wrap items-center justify-between gap-2 px-5 py-3"
                   >
                     <div>
                       <span className="font-mono font-semibold text-foreground uppercase">
@@ -995,10 +999,10 @@ export default function HumanReviewPage() {
           )}
         </div>
 
-        {/* Sticky Decision Console Rail */}
-        <aside className="xl:sticky xl:top-6 space-y-4">
-          <section className="rounded-xl border border-border bg-card overflow-hidden">
-            <div className="border-b border-border bg-surface-subtle px-4 py-3.5">
+        {/* Sticky Cosmic Decision Console Rail */}
+        <aside className="xl:sticky xl:top-20 space-y-4">
+          <section className="cosmic-card overflow-hidden border-primary/30 shadow-[0_18px_48px_-18px_rgba(124,58,237,0.35)]">
+            <div className="bg-gradient-to-br from-violet-600/20 via-purple-600/10 to-transparent border-b border-border/70 px-5 py-4">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
                   <ShieldCheck className="h-4 w-4 text-primary" />
@@ -1007,21 +1011,21 @@ export default function HumanReviewPage() {
                 {editSummary.hasChanges && (
                   <Badge
                     variant="outline"
-                    className="border-primary/30 bg-accent text-accent-foreground font-mono text-[10px]"
+                    className="rounded-full border-primary/40 bg-primary/15 text-primary font-mono text-[10px]"
                   >
                     Modified
                   </Badge>
                 )}
               </div>
-              <p className="mt-1 text-xs text-muted-foreground font-mono">
-                {editSummary.approved} approved · {editSummary.edited} edited · {editSummary.rejected}{" "}
-                rejected
+              <p className="mt-1.5 text-xs text-muted-foreground font-mono">
+                {editSummary.approved} approved · {editSummary.edited} edited ·{" "}
+                {editSummary.rejected} rejected
               </p>
             </div>
 
-            <div className="p-4 space-y-4">
+            <div className="p-5 space-y-4">
               {submittingAction && (
-                <Alert className="border-primary/30 bg-accent/60 text-foreground">
+                <Alert className="rounded-xl border-primary/35 bg-primary/10 text-foreground">
                   <Loader2 className="h-4 w-4 animate-spin text-primary" />
                   <AlertTitle className="text-xs font-semibold">
                     {submittingAction === "request_revision"
@@ -1037,7 +1041,7 @@ export default function HumanReviewPage() {
               )}
 
               {editSummary.unverifiedApproved > 0 && canSubmit && (
-                <div className="rounded-md border border-amber-300/80 dark:border-amber-800/70 bg-amber-50/70 dark:bg-amber-950/25 p-2.5 text-[11px] text-amber-950 dark:text-amber-200 leading-relaxed">
+                <div className="rounded-xl border border-amber-400/35 bg-amber-500/10 p-3 text-[11px] text-amber-950 dark:text-amber-200 leading-relaxed">
                   <strong>Heads up:</strong> {editSummary.unverifiedApproved} unverified claim(s)
                   are still marked Approved. Reject or note caveats if unconfirmed.
                 </div>
@@ -1050,7 +1054,7 @@ export default function HumanReviewPage() {
                 <Textarea
                   id="founder-notes"
                   rows={3}
-                  className="bg-background text-xs"
+                  className="rounded-xl bg-background/70 text-xs"
                   disabled={!canSubmit || submitting}
                   value={founderNotes}
                   onChange={(e) => setFounderNotes(e.target.value)}
@@ -1058,7 +1062,7 @@ export default function HumanReviewPage() {
                 />
               </div>
 
-              <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-2">
+              <div className="rounded-xl border border-border/80 bg-secondary/45 p-3.5 space-y-2">
                 <p className="text-xs font-semibold text-foreground">
                   Targeted revision tracks:
                 </p>
@@ -1082,8 +1086,8 @@ export default function HumanReviewPage() {
               </div>
 
               {pendingConfirm === "reject" && (
-                <div className="rounded-md border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/30 p-3 space-y-2.5">
-                  <p className="text-xs text-rose-900 dark:text-rose-200 font-medium leading-relaxed">
+                <div className="rounded-xl border border-rose-400/40 bg-rose-500/10 p-3.5 space-y-2.5">
+                  <p className="text-xs text-rose-800 dark:text-rose-200 font-medium leading-relaxed">
                     Rejecting permanently stops this research run without generating a strategy
                     report.
                   </p>
@@ -1092,6 +1096,7 @@ export default function HumanReviewPage() {
                       type="button"
                       size="sm"
                       variant="destructive"
+                      className="rounded-xl"
                       disabled={!canSubmit || submitting}
                       onClick={() => handleDecision("reject")}
                     >
@@ -1101,6 +1106,7 @@ export default function HumanReviewPage() {
                       type="button"
                       size="sm"
                       variant="outline"
+                      className="rounded-xl"
                       disabled={submitting}
                       onClick={() => setPendingConfirm(null)}
                     >
@@ -1111,7 +1117,7 @@ export default function HumanReviewPage() {
               )}
 
               {pendingConfirm === "request_revision" && (
-                <div className="rounded-md border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 p-3 space-y-2.5">
+                <div className="rounded-xl border border-amber-400/40 bg-amber-500/10 p-3.5 space-y-2.5">
                   <p className="text-xs text-amber-950 dark:text-amber-200 font-medium leading-relaxed">
                     Re-run{" "}
                     {revisionTargets
@@ -1123,6 +1129,7 @@ export default function HumanReviewPage() {
                     <Button
                       type="button"
                       size="sm"
+                      className="cosmic-btn-primary rounded-xl"
                       disabled={!canSubmit || submitting || revisionTargets.length === 0}
                       onClick={() => handleDecision("request_revision")}
                     >
@@ -1132,6 +1139,7 @@ export default function HumanReviewPage() {
                       type="button"
                       size="sm"
                       variant="outline"
+                      className="rounded-xl"
                       disabled={submitting}
                       onClick={() => setPendingConfirm(null)}
                     >
@@ -1142,11 +1150,11 @@ export default function HumanReviewPage() {
               )}
 
               {/* Primary & Secondary Action Stack */}
-              <div className="space-y-2 pt-2 border-t border-border">
+              <div className="space-y-2 pt-2 border-t border-border/70">
                 {editSummary.hasChanges ? (
                   <Button
                     type="button"
-                    className="w-full"
+                    className="cosmic-btn-primary h-10 w-full rounded-xl text-xs font-semibold"
                     disabled={!canSubmit || submitting}
                     onClick={() => handleDecision("edit_and_approve")}
                   >
@@ -1160,7 +1168,7 @@ export default function HumanReviewPage() {
                 ) : (
                   <Button
                     type="button"
-                    className="w-full bg-emerald-700 hover:bg-emerald-600 text-white"
+                    className="cosmic-btn-primary h-10 w-full rounded-xl text-xs font-semibold"
                     disabled={!canSubmit || submitting}
                     onClick={() => handleDecision("approve")}
                   >
@@ -1178,6 +1186,7 @@ export default function HumanReviewPage() {
                     type="button"
                     variant="outline"
                     size="sm"
+                    className="h-9 rounded-xl text-xs"
                     disabled={
                       !canSubmit ||
                       submitting ||
@@ -1194,7 +1203,7 @@ export default function HumanReviewPage() {
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="text-rose-600 hover:text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-900/70"
+                    className="h-9 rounded-xl text-xs text-rose-600 hover:text-rose-700 dark:text-rose-400 border-rose-400/35 hover:bg-rose-500/10"
                     disabled={!canSubmit || submitting || pendingConfirm === "reject"}
                     onClick={() => setPendingConfirm("reject")}
                   >
@@ -1204,11 +1213,11 @@ export default function HumanReviewPage() {
                 </div>
               </div>
 
-              <details className="text-xs text-muted-foreground pt-1 border-t border-border">
+              <details className="text-xs text-muted-foreground pt-2 border-t border-border/70">
                 <summary className="cursor-pointer font-medium hover:text-foreground select-none">
                   Technical checkpoint details
                 </summary>
-                <div className="mt-2 rounded-md border border-border bg-muted/40 p-2.5 font-mono text-[10px] space-y-1 break-all">
+                <div className="mt-2 rounded-xl border border-border bg-secondary/50 p-3 font-mono text-[10px] space-y-1 break-all">
                   <div>Thread: {payload.thread_id}</div>
                   <div>Run: {payload.research_run_id}</div>
                   <div>Prompt: {payload.interrupt_prompt}</div>

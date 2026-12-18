@@ -109,17 +109,17 @@ export default function LandingPage() {
 
   return (
     <div className="flex flex-col">
-      {/* Editorial Hero + Interactive Product Workflow Preview */}
-      <section className="relative border-b border-border bg-card/50">
+      {/* Cosmic Hero + Interactive Product Workflow Preview */}
+      <section className="relative border-b border-border/70">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:py-16">
           <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
             {/* Hero Copy */}
             <div className="lg:col-span-6 space-y-6">
-              <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
+              <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-border bg-card/85 px-3.5 py-1.5 text-xs font-medium text-muted-foreground backdrop-blur-md">
                 <span
                   className={`h-2 w-2 rounded-full ${
                     healthState === "connected"
-                      ? "bg-emerald-500"
+                      ? "bg-lime-400 shadow-[0_0_8px_rgba(163,230,53,0.8)]"
                       : healthState === "unavailable"
                         ? "bg-rose-500"
                         : "bg-muted-foreground/50 animate-pulse"
@@ -139,10 +139,12 @@ export default function LandingPage() {
               </div>
 
               <div className="space-y-4">
-                <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12]">
+                <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-[2.85rem] lg:leading-[1.12]">
                   Build with evidence.
                   <br />
-                  <span className="text-primary">Decide with confidence.</span>
+                  <span className="bg-gradient-to-r from-violet-400 via-primary to-fuchsia-400 bg-clip-text text-transparent">
+                    Decide with confidence.
+                  </span>
                 </h1>
 
                 <p className="max-w-xl text-base leading-relaxed text-muted-foreground">
@@ -155,20 +157,20 @@ export default function LandingPage() {
               <div className="flex flex-wrap items-center gap-3">
                 <Link
                   href="/new"
-                  className="inline-flex h-10 items-center gap-2 rounded-md bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-xs transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="cosmic-btn-primary inline-flex h-10 items-center gap-2 rounded-xl px-5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   Start Research
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <Link
                   href="/dashboard"
-                  className="inline-flex h-10 items-center gap-2 rounded-md border border-border bg-card px-5 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
+                  className="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-secondary/75 px-5 text-sm font-semibold text-foreground transition-colors hover:border-primary/40 hover:bg-accent/60"
                 >
                   Explore Workspace
                 </Link>
               </div>
 
-              <div className="grid grid-cols-3 gap-4 border-t border-border pt-5 text-xs">
+              <div className="grid grid-cols-3 gap-4 border-t border-border/70 pt-5 text-xs">
                 <div>
                   <div className="font-mono font-semibold text-foreground">4 Agents</div>
                   <div className="mt-0.5 text-muted-foreground">Parallel source discovery</div>
@@ -184,25 +186,28 @@ export default function LandingPage() {
               </div>
             </div>
 
-            {/* Authentic Product Workflow Preview */}
+            {/* Cosmic Interactive Product Preview Frame */}
             <div className="lg:col-span-6 min-w-0">
-              <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
+              <div className="cosmic-shell rounded-2xl overflow-hidden">
                 {/* Preview Window Header */}
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-subtle px-4 py-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 bg-secondary/60 px-4 py-3">
                   <div className="flex items-center gap-2">
-                    <span className="flex h-2 w-2 rounded-full bg-primary" aria-hidden="true" />
+                    <span
+                      className="flex h-2 w-2 rounded-full bg-violet-400 shadow-[0_0_8px_rgba(167,139,250,0.85)]"
+                      aria-hidden="true"
+                    />
                     <span className="font-mono text-[11px] font-medium text-foreground">
                       Workflow Preview
                     </span>
                   </div>
-                  <span className="rounded border border-border bg-background px-2 py-0.5 font-mono text-[10px] text-muted-foreground">
+                  <span className="rounded-full border border-border bg-background/70 px-2.5 py-0.5 font-mono text-[10px] text-muted-foreground">
                     Illustrative Sample · Not Live Data
                   </span>
                 </div>
 
                 {/* Interactive Stage Selector */}
                 <div
-                  className="grid grid-cols-2 sm:grid-cols-4 border-b border-border bg-muted/30"
+                  className="grid grid-cols-2 sm:grid-cols-4 border-b border-border/70 bg-secondary/30"
                   role="tablist"
                   aria-label="FOUNDR workflow preview stages"
                 >
@@ -215,10 +220,10 @@ export default function LandingPage() {
                         role="tab"
                         aria-selected={selected}
                         onClick={() => setActiveStage(stage.id)}
-                        className={`px-3 py-2.5 text-left transition-colors border-b-2 ${
+                        className={`px-3 py-2.5 text-left transition-all border-b-2 ${
                           selected
-                            ? "border-primary bg-card text-foreground"
-                            : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/40"
+                            ? "border-primary bg-primary/10 text-foreground"
+                            : "border-transparent text-muted-foreground hover:text-foreground hover:bg-secondary/50"
                         }`}
                       >
                         <div className="font-mono text-[10px] text-primary">{stage.step}</div>
@@ -260,7 +265,7 @@ export default function LandingPage() {
                       ].map((row) => (
                         <div
                           key={row.label}
-                          className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-muted/25 px-3 py-2 text-xs"
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border/80 bg-secondary/45 px-3.5 py-2.5 text-xs"
                         >
                           <div className="min-w-0">
                             <div className="font-semibold text-foreground">{row.label}</div>
@@ -276,7 +281,7 @@ export default function LandingPage() {
 
                   {activeStage === "verification" && (
                     <div className="space-y-2.5 text-xs">
-                      <div className="rounded-md border border-border border-l-2 border-l-emerald-500 bg-muted/25 p-3">
+                      <div className="rounded-xl border border-border border-l-[3px] border-l-emerald-500 dark:border-l-lime-400 bg-secondary/45 p-3">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="font-semibold text-foreground">
                             Multi-source claim (2+ retrieved URLs)
@@ -287,7 +292,7 @@ export default function LandingPage() {
                           Cross-checked URLs retained; confidence scored between 65% and 95%.
                         </p>
                       </div>
-                      <div className="rounded-md border border-border border-l-2 border-l-amber-500 bg-muted/25 p-3">
+                      <div className="rounded-xl border border-border border-l-[3px] border-l-amber-400 bg-secondary/45 p-3">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="font-semibold text-foreground">
                             Single-source claim (1 retrieved URL)
@@ -298,7 +303,7 @@ export default function LandingPage() {
                           Capped at ≤72% confidence with prompt to verify via a second source.
                         </p>
                       </div>
-                      <div className="rounded-md border border-border border-l-2 border-l-rose-500 bg-muted/25 p-3">
+                      <div className="rounded-xl border border-border border-l-[3px] border-l-rose-500 bg-secondary/45 p-3">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="font-semibold text-foreground">
                             Unsupported claim (0 retrieved URLs)
@@ -314,7 +319,7 @@ export default function LandingPage() {
 
                   {activeStage === "review" && (
                     <div className="space-y-3 text-xs">
-                      <div className="rounded-md border border-border bg-muted/25 p-3.5 space-y-2.5">
+                      <div className="rounded-xl border border-border bg-secondary/45 p-3.5 space-y-2.5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <EvidenceBadge status="partially_verified" />
                           <span className="font-mono text-[11px] text-muted-foreground">
@@ -324,16 +329,16 @@ export default function LandingPage() {
                         <p className="font-semibold text-foreground">
                           Missing competitor pricing page requires founder confirmation
                         </p>
-                        <div className="rounded border border-amber-200 dark:border-amber-900/50 bg-amber-50/60 dark:bg-amber-950/25 px-2.5 py-1.5 text-[11px] text-amber-950 dark:text-amber-200">
+                        <div className="rounded-xl border border-amber-400/35 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-950 dark:text-amber-200">
                           Assumption flagged: Public pricing tier unavailable on vendor website.
                         </div>
                         <div className="flex flex-wrap gap-1.5 pt-1">
                           <button
                             type="button"
                             onClick={() => setSampleDecision("approve")}
-                            className={`inline-flex items-center gap-1 rounded px-2.5 py-1 font-medium border text-[11px] transition-colors ${
+                            className={`inline-flex items-center gap-1 rounded-xl px-3 py-1 font-medium border text-[11px] transition-all ${
                               sampleDecision === "approve"
-                                ? "bg-emerald-700 text-white border-emerald-700"
+                                ? "bg-emerald-600 text-white border-emerald-500"
                                 : "border-border bg-card text-foreground"
                             }`}
                           >
@@ -343,9 +348,9 @@ export default function LandingPage() {
                           <button
                             type="button"
                             onClick={() => setSampleDecision("edit")}
-                            className={`inline-flex items-center gap-1 rounded px-2.5 py-1 font-medium border text-[11px] transition-colors ${
+                            className={`inline-flex items-center gap-1 rounded-xl px-3 py-1 font-medium border text-[11px] transition-all ${
                               sampleDecision === "edit"
-                                ? "bg-primary text-primary-foreground border-primary"
+                                ? "cosmic-btn-primary"
                                 : "border-border bg-card text-foreground"
                             }`}
                           >
@@ -363,17 +368,17 @@ export default function LandingPage() {
 
                   {activeStage === "report" && (
                     <div className="space-y-2.5 text-xs">
-                      <div className="rounded-md border border-border bg-muted/25 p-3 space-y-2">
+                      <div className="rounded-xl border border-border bg-secondary/45 p-3.5 space-y-2">
                         <div className="flex items-center justify-between gap-2">
                           <span className="font-semibold text-foreground">
                             8-Section Decision Document
                           </span>
                           <div className="flex items-center gap-1.5 font-mono text-[10px] text-muted-foreground">
-                            <span className="inline-flex items-center gap-1 rounded border border-border bg-card px-1.5 py-0.5">
+                            <span className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2 py-0.5">
                               <FileText className="h-3 w-3 text-primary" />
                               Markdown
                             </span>
-                            <span className="inline-flex items-center gap-1 rounded border border-border bg-card px-1.5 py-0.5">
+                            <span className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2 py-0.5">
                               <FileCode2 className="h-3 w-3 text-primary" />
                               JSON
                             </span>
@@ -423,24 +428,28 @@ export default function LandingPage() {
           </Link>
         </div>
 
-        {/* Structured Analytical Matrix rather than generic equal boxes */}
-        <div className="grid gap-px rounded-xl border border-border bg-border overflow-hidden md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2">
           {AGENT_SPECS.map((agent) => {
             const Icon = agent.icon;
             return (
-              <div key={agent.id} className="bg-card p-6 flex flex-col justify-between gap-4">
+              <div
+                key={agent.id}
+                className="cosmic-card cosmic-card-interactive p-6 flex flex-col justify-between gap-4"
+              >
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-semibold text-primary">
+                    <span className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-primary">
                       AGENT {agent.id}
                     </span>
-                    <Icon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border bg-secondary/70 text-primary">
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                    </span>
                   </div>
                   <h3 className="text-base font-semibold text-foreground">{agent.name}</h3>
                   <p className="text-sm leading-relaxed text-muted-foreground">{agent.purpose}</p>
                 </div>
-                <div className="rounded-md border border-border bg-muted/40 px-3 py-2 text-xs text-foreground/90">
-                  <span className="font-semibold">Guardrail:</span> {agent.guardrail}
+                <div className="rounded-xl border border-border/80 bg-secondary/50 px-3.5 py-2.5 text-xs text-foreground/90">
+                  <span className="font-semibold text-primary">Guardrail:</span> {agent.guardrail}
                 </div>
               </div>
             );
@@ -449,20 +458,23 @@ export default function LandingPage() {
 
         {/* Human Governance & Technical Stack Strip */}
         <div className="grid gap-5 lg:grid-cols-12">
-          <div className="lg:col-span-7 rounded-xl border border-primary/25 bg-accent/45 p-6 space-y-3">
-            <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-              <ShieldCheck className="h-4 w-4 text-primary shrink-0" aria-hidden="true" />
+          <div className="cosmic-feature-violet lg:col-span-7 rounded-2xl p-6 space-y-3">
+            <div className="flex items-center gap-2 text-sm font-semibold text-white">
+              <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
               Mandatory Human Approval Checkpoint
             </div>
-            <p className="text-sm leading-relaxed text-muted-foreground">
+            <p className="text-sm leading-relaxed text-violet-100/90">
               Unlike autonomous agent loops that write uninterrupted prose, FOUNDR persists its
-              LangGraph execution state and pauses via <code className="font-mono text-foreground">interrupt()</code>.
-              You can verify every link, edit wording or outreach emails, exclude weak assumptions,
-              trigger a targeted re-run on specific tracks, or reject the run entirely.
+              LangGraph execution state and pauses via{" "}
+              <code className="rounded bg-white/15 px-1.5 py-0.5 font-mono text-white">
+                interrupt()
+              </code>
+              . You can verify every link, edit wording or outreach emails, exclude weak
+              assumptions, trigger a targeted re-run on specific tracks, or reject the run entirely.
             </p>
           </div>
 
-          <div className="lg:col-span-5 rounded-xl border border-border bg-card p-6 flex flex-col justify-between gap-4">
+          <div className="cosmic-card lg:col-span-5 p-6 flex flex-col justify-between gap-4">
             <div className="space-y-2">
               <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
                 <Layers className="h-4 w-4 text-primary shrink-0" aria-hidden="true" />
@@ -477,13 +489,13 @@ export default function LandingPage() {
             <div className="flex flex-wrap gap-2">
               <Link
                 href="/new"
-                className="inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 text-xs font-semibold text-primary-foreground hover:opacity-90 transition-opacity"
+                className="cosmic-btn-primary inline-flex h-9 items-center justify-center rounded-xl px-4 text-xs font-semibold"
               >
                 Launch a Venture Brief
               </Link>
               <Link
                 href="/settings"
-                className="inline-flex h-9 items-center justify-center rounded-md border border-border bg-background px-4 text-xs font-semibold text-foreground hover:bg-muted transition-colors"
+                className="inline-flex h-9 items-center justify-center rounded-xl border border-border bg-secondary/75 px-4 text-xs font-semibold text-foreground hover:border-primary/40 transition-colors"
               >
                 Check System Status
               </Link>

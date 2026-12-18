@@ -71,8 +71,8 @@ export default function SettingsPage() {
   );
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-7 sm:px-6 space-y-6">
-      <div className="border-b border-border pb-5">
+    <div className="mx-auto max-w-4xl space-y-6">
+      <div className="border-b border-border/70 pb-5">
         <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
           Workspace Configuration
         </p>
@@ -84,17 +84,18 @@ export default function SettingsPage() {
       </div>
 
       {/* 1. Appearance */}
-      <section className="rounded-xl border border-border bg-card overflow-hidden">
-        <div className="border-b border-border px-5 py-4">
+      <section className="cosmic-card overflow-hidden">
+        <div className="border-b border-border/70 px-5 py-4">
           <h2 className="text-sm font-semibold text-foreground">Appearance</h2>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            Choose Light mode, Dark mode, or match your system preference.
+            Cosmic Dark is the default workspace theme. Switch to Light or System anytime—your
+            preference persists across refreshes.
           </p>
         </div>
-        <div className="p-5 flex flex-wrap gap-2">
+        <div className="p-5 flex flex-wrap gap-2.5">
           {[
+            { key: "dark", label: "Cosmic Dark", icon: Moon },
             { key: "light", label: "Light", icon: Sun },
-            { key: "dark", label: "Dark", icon: Moon },
             { key: "system", label: "System", icon: Monitor },
           ].map((opt) => {
             const Icon = opt.icon;
@@ -106,7 +107,9 @@ export default function SettingsPage() {
                 size="sm"
                 variant={active ? "default" : "outline"}
                 onClick={() => setTheme(opt.key)}
-                className="gap-1.5"
+                className={`h-9 rounded-xl gap-1.5 px-3.5 text-xs ${
+                  active ? "cosmic-btn-primary" : ""
+                }`}
               >
                 <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                 {opt.label}
@@ -117,8 +120,8 @@ export default function SettingsPage() {
       </section>
 
       {/* 2. Runtime Connection Status */}
-      <section className="rounded-xl border border-border bg-card overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
+      <section className="cosmic-card overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 px-5 py-4">
           <div>
             <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
               <Cpu className="h-4 w-4 text-primary" aria-hidden="true" />
@@ -135,6 +138,7 @@ export default function SettingsPage() {
             size="sm"
             onClick={checkConnection}
             disabled={connection.kind === "loading"}
+            className="h-9 rounded-xl border-border bg-secondary/75"
           >
             <RefreshCw
               className={`h-3.5 w-3.5 mr-1.5 ${
@@ -147,14 +151,14 @@ export default function SettingsPage() {
 
         <div className="p-5 space-y-4">
           {connection.kind === "loading" && (
-            <div className="flex items-center gap-2.5 rounded-md border border-border bg-muted/40 px-3.5 py-3 text-xs text-muted-foreground">
+            <div className="flex items-center gap-2.5 rounded-xl border border-border bg-secondary/50 px-4 py-3 text-xs text-muted-foreground">
               <Loader2 className="h-4 w-4 animate-spin text-primary shrink-0" />
               Contacting backend readiness endpoint…
             </div>
           )}
 
           {connection.kind === "unavailable" && (
-            <Alert variant="destructive">
+            <Alert variant="destructive" className="rounded-xl">
               <WifiOff className="h-4 w-4" />
               <AlertTitle>Backend API Unavailable</AlertTitle>
               <AlertDescription className="text-xs">
@@ -165,7 +169,7 @@ export default function SettingsPage() {
           )}
 
           {connection.kind === "error" && (
-            <Alert variant="destructive">
+            <Alert variant="destructive" className="rounded-xl">
               <AlertCircle className="h-4 w-4" />
               <AlertTitle>Health Check Error</AlertTitle>
               <AlertDescription className="text-xs">{connection.message}</AlertDescription>
@@ -173,9 +177,9 @@ export default function SettingsPage() {
           )}
 
           {connection.kind === "connected" && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-emerald-300/80 dark:border-emerald-800/70 bg-emerald-50/70 dark:bg-emerald-950/30 px-3.5 py-2.5 text-xs text-emerald-900 dark:text-emerald-300">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-400/40 bg-emerald-500/12 dark:border-lime-400/35 dark:bg-lime-400/12 px-4 py-3 text-xs text-emerald-800 dark:text-lime-300">
               <span className="inline-flex items-center gap-2 font-medium">
-                <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
+                <CheckCircle2 className="h-4 w-4 shrink-0" />
                 Connected to {connection.data.service} v{connection.data.version} (
                 {connection.data.environment})
               </span>
@@ -185,8 +189,8 @@ export default function SettingsPage() {
             </div>
           )}
 
-          <div className="grid gap-px rounded-lg border border-border bg-border sm:grid-cols-2 overflow-hidden text-xs">
-            <div className="bg-background/60 p-3.5">
+          <div className="grid gap-3 sm:grid-cols-2 text-xs">
+            <div className="rounded-xl border border-border/80 bg-secondary/45 p-3.5">
               <div className="text-muted-foreground">Reasoning LLM</div>
               <div className="mt-1 font-mono font-semibold text-foreground">
                 {connection.kind === "loading"
@@ -199,7 +203,7 @@ export default function SettingsPage() {
               </div>
             </div>
 
-            <div className="bg-background/60 p-3.5">
+            <div className="rounded-xl border border-border/80 bg-secondary/45 p-3.5">
               <div className="text-muted-foreground">Web Search (Tavily)</div>
               <div className="mt-1 font-mono font-semibold text-foreground">
                 {connection.kind === "loading"
@@ -212,7 +216,7 @@ export default function SettingsPage() {
               </div>
             </div>
 
-            <div className="bg-background/60 p-3.5">
+            <div className="rounded-xl border border-border/80 bg-secondary/45 p-3.5">
               <div className="text-muted-foreground">Persistence &amp; Checkpointer</div>
               <div className="mt-1 font-mono font-semibold text-foreground">
                 {connection.kind === "loading"
@@ -225,7 +229,7 @@ export default function SettingsPage() {
               </div>
             </div>
 
-            <div className="bg-background/60 p-3.5">
+            <div className="rounded-xl border border-border/80 bg-secondary/45 p-3.5">
               <div className="text-muted-foreground">API Endpoint</div>
               <div className="mt-1 font-mono font-semibold text-foreground truncate">
                 {foundrApi.baseUrl}
@@ -236,7 +240,7 @@ export default function SettingsPage() {
       </section>
 
       {/* 3. AI Disclosure & Methodology */}
-      <section className="rounded-xl border border-border bg-card overflow-hidden">
+      <section className="cosmic-card overflow-hidden">
         <div className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
             <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
@@ -248,7 +252,7 @@ export default function SettingsPage() {
               governance safeguards.
             </p>
           </div>
-          <Button asChild variant="outline" size="sm" className="shrink-0">
+          <Button asChild variant="outline" size="sm" className="h-9 rounded-xl shrink-0">
             <Link href="/methodology">Open Methodology</Link>
           </Button>
         </div>

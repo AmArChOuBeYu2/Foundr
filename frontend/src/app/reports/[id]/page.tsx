@@ -107,26 +107,26 @@ export default function FinalReportPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 space-y-4">
+      <div className="mx-auto max-w-5xl space-y-4 py-6">
         <div className="flex items-center gap-3 text-sm text-muted-foreground">
           <Loader2 className="h-4 w-4 animate-spin text-primary" />
           Loading strategy intelligence report…
         </div>
-        <div className="h-44 rounded-xl border border-border bg-card animate-pulse" />
-        <div className="h-56 rounded-xl border border-border bg-card animate-pulse" />
+        <div className="cosmic-card h-44 animate-pulse" />
+        <div className="cosmic-card h-56 animate-pulse" />
       </div>
     );
   }
 
   if (error || !report) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 space-y-4">
-        <Alert variant="destructive">
+      <div className="mx-auto max-w-4xl space-y-4 py-6">
+        <Alert variant="destructive" className="rounded-2xl">
           <AlertCircle className="h-4 w-4" />
           <AlertTitle>Report unavailable</AlertTitle>
           <AlertDescription>{error || "Could not locate strategy report."}</AlertDescription>
         </Alert>
-        <Button asChild variant="outline" size="sm">
+        <Button asChild variant="outline" size="sm" className="rounded-xl">
           <Link href="/reports">Back to Reports</Link>
         </Button>
       </div>
@@ -134,10 +134,10 @@ export default function FinalReportPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 space-y-6">
+    <div className="mx-auto max-w-6xl space-y-6">
       {report.is_demo_fixture && (
-        <Alert className="border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-800/70 dark:bg-amber-950/30 dark:text-amber-200">
-          <FlaskConical className="h-4 w-4 text-amber-700 dark:text-amber-400" />
+        <Alert className="rounded-2xl border-amber-400/40 bg-amber-500/10 text-amber-950 dark:text-amber-200">
+          <FlaskConical className="h-4 w-4 text-amber-600 dark:text-amber-400" />
           <AlertTitle>Static sample report</AlertTitle>
           <AlertDescription className="text-xs">
             Synthesized from labeled sample findings. Live web research APIs were not used.
@@ -146,16 +146,16 @@ export default function FinalReportPage() {
       )}
 
       {exportError && (
-        <Alert variant="destructive">
+        <Alert variant="destructive" className="rounded-2xl">
           <AlertCircle className="h-4 w-4" />
           <AlertTitle>Export error</AlertTitle>
           <AlertDescription className="text-xs">{exportError}</AlertDescription>
         </Alert>
       )}
 
-      {/* Institutional Masthead */}
-      <header className="rounded-xl border border-border bg-card overflow-hidden">
-        <div className="p-6 sm:p-7 flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+      {/* Cosmic Editorial Masthead */}
+      <header className="cosmic-card overflow-hidden">
+        <div className="bg-gradient-to-br from-violet-600/15 via-purple-600/5 to-transparent p-6 sm:p-7 flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0 space-y-3">
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               <Link
@@ -166,7 +166,7 @@ export default function FinalReportPage() {
                 Reports
               </Link>
               <span>·</span>
-              <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-medium">
+              <span className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-lime-400 font-medium">
                 <ShieldCheck className="h-3.5 w-3.5" />
                 Founder Approved ({report.approval_action.replace(/_/g, " ")})
               </span>
@@ -180,13 +180,21 @@ export default function FinalReportPage() {
               {report.venture_name} — Venture Strategy Report
             </h1>
 
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] text-muted-foreground">
-              <span>{report.evidence_summary.verified_findings} verified</span>
-              <span>{report.evidence_summary.partially_verified_findings} partial</span>
-              <span>{report.evidence_summary.unverified_findings} unverified</span>
-              <span>{report.evidence_summary.total_unique_sources} unique sources</span>
+            <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-muted-foreground">
+              <span className="rounded-full border border-emerald-400/35 bg-emerald-500/10 px-2.5 py-0.5 text-emerald-700 dark:text-lime-300">
+                {report.evidence_summary.verified_findings} verified
+              </span>
+              <span className="rounded-full border border-amber-400/35 bg-amber-500/10 px-2.5 py-0.5 text-amber-700 dark:text-amber-300">
+                {report.evidence_summary.partially_verified_findings} partial
+              </span>
+              <span className="rounded-full border border-rose-400/35 bg-rose-500/10 px-2.5 py-0.5 text-rose-700 dark:text-rose-300">
+                {report.evidence_summary.unverified_findings} unverified
+              </span>
+              <span className="rounded-full border border-border bg-secondary/70 px-2.5 py-0.5">
+                {report.evidence_summary.total_unique_sources} unique sources
+              </span>
               {report.evidence_summary.rejected_findings_excluded > 0 && (
-                <span>
+                <span className="rounded-full border border-border bg-secondary/70 px-2.5 py-0.5">
                   {report.evidence_summary.rejected_findings_excluded} rejected excluded
                 </span>
               )}
@@ -194,7 +202,12 @@ export default function FinalReportPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <Button size="sm" onClick={handleExportMarkdown} disabled={exporting}>
+            <Button
+              size="sm"
+              onClick={handleExportMarkdown}
+              disabled={exporting}
+              className="cosmic-btn-primary h-9 rounded-xl px-4 text-xs font-semibold"
+            >
               {exporting ? (
                 <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />
               ) : (
@@ -202,7 +215,7 @@ export default function FinalReportPage() {
               )}
               Export Markdown
             </Button>
-            <Button asChild size="sm" variant="outline">
+            <Button asChild size="sm" variant="outline" className="h-9 rounded-xl">
               <a
                 href={foundrApi.reportJsonExportUrl(report.id)}
                 target="_blank"
@@ -212,14 +225,14 @@ export default function FinalReportPage() {
                 Export JSON
               </a>
             </Button>
-            <Button asChild size="sm" variant="ghost">
+            <Button asChild size="sm" variant="ghost" className="h-9 rounded-xl">
               <Link href={`/research/${report.research_run_id}/review`}>Review Audit</Link>
             </Button>
           </div>
         </div>
 
         {report.founder_notes && (
-          <div className="border-t border-border bg-accent/45 px-6 py-3 text-xs text-foreground">
+          <div className="border-t border-border/70 bg-primary/8 px-6 py-3 text-xs text-foreground">
             <span className="font-semibold text-primary">Founder Guidance Applied:</span>{" "}
             {report.founder_notes}
           </div>
@@ -227,18 +240,18 @@ export default function FinalReportPage() {
       </header>
 
       {/* Report Document Body + Sticky Contents Rail */}
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_224px] items-start">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_230px] items-start">
         <div className="min-w-0 space-y-10">
           {/* 01. Executive Summary */}
-          <section id="executive-summary" className="scroll-mt-20 space-y-4">
+          <section id="executive-summary" className="scroll-mt-24 space-y-4">
             <SectionHeading num="01" title="Executive Summary" />
-            <div className="grid gap-5 lg:grid-cols-12 items-start">
-              <div className="lg:col-span-7 rounded-xl border border-border bg-card p-5 sm:p-6">
-                <p className="text-sm leading-relaxed text-foreground/90 max-w-[68ch]">
+            <div className="grid gap-5 lg:grid-cols-12 items-stretch">
+              <div className="cosmic-feature-violet lg:col-span-7 rounded-2xl p-5 sm:p-6 flex items-center">
+                <p className="text-sm leading-relaxed text-white/95 max-w-[68ch]">
                   {report.executive_summary}
                 </p>
               </div>
-              <div className="lg:col-span-5 rounded-xl border border-border bg-card p-5">
+              <div className="cosmic-card lg:col-span-5 p-5">
                 <div className="text-xs font-semibold text-foreground mb-1">
                   Approved Evidence Distribution
                 </div>
@@ -252,14 +265,14 @@ export default function FinalReportPage() {
           </section>
 
           {/* 02. Market Analysis */}
-          <section id="market-analysis" className="scroll-mt-20 space-y-4">
+          <section id="market-analysis" className="scroll-mt-24 space-y-4">
             <SectionHeading num="02" title="Market Analysis" />
-            <div className="rounded-xl border border-border bg-card p-5 sm:p-6 space-y-5">
+            <div className="cosmic-card p-5 sm:p-6 space-y-5">
               <p className="text-sm leading-relaxed text-foreground/90 max-w-[70ch]">
                 {report.market_synthesis}
               </p>
               {report.market_findings.length > 0 && (
-                <div className="space-y-3 border-t border-border pt-4">
+                <div className="space-y-3 border-t border-border/70 pt-4">
                   {report.market_findings.map((finding) => (
                     <EvidenceCard key={finding.id} finding={finding} />
                   ))}
@@ -269,26 +282,26 @@ export default function FinalReportPage() {
           </section>
 
           {/* 03. Competitor Landscape */}
-          <section id="competitor-landscape" className="scroll-mt-20 space-y-4">
+          <section id="competitor-landscape" className="scroll-mt-24 space-y-4">
             <SectionHeading num="03" title="Competitor Landscape" />
-            <div className="rounded-xl border border-border bg-card p-5 sm:p-6 space-y-5">
+            <div className="cosmic-card p-5 sm:p-6 space-y-5">
               <p className="text-sm leading-relaxed text-foreground/90 max-w-[70ch]">
                 {report.competitor_synthesis}
               </p>
 
               {report.competitor_findings.length > 0 ? (
                 <>
-                  <div className="overflow-x-auto rounded-lg border border-border">
+                  <div className="overflow-x-auto rounded-xl border border-border/80">
                     <table className="w-full min-w-[560px] text-left text-xs border-collapse">
                       <thead>
-                        <tr className="border-b border-border bg-muted/40 text-muted-foreground">
+                        <tr className="border-b border-border/70 bg-secondary/50 text-muted-foreground">
                           <th className="py-2.5 px-3.5 font-medium">Competitor</th>
                           <th className="py-2.5 px-3.5 font-medium">Documented Pricing</th>
                           <th className="py-2.5 px-3.5 font-medium">Differentiation Angle</th>
                           <th className="py-2.5 px-3.5 font-medium">Evidence</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-border text-foreground">
+                      <tbody className="divide-y divide-border/60 text-foreground">
                         {report.competitor_findings.map((f) => (
                           <tr key={f.id}>
                             <td className="py-2.5 px-3.5 font-semibold">{f.title}</td>
@@ -322,7 +335,7 @@ export default function FinalReportPage() {
           </section>
 
           {/* 04. Customer Opportunities */}
-          <section id="customer-opportunities" className="scroll-mt-20 space-y-4">
+          <section id="customer-opportunities" className="scroll-mt-24 space-y-4">
             <SectionHeading
               num="04"
               title={`Customer Opportunities (${report.leads.length})`}
@@ -330,7 +343,7 @@ export default function FinalReportPage() {
             />
 
             {report.leads.length > 0 && (
-              <div className="rounded-xl border border-border bg-card p-5">
+              <div className="cosmic-card p-5">
                 <div className="text-xs font-semibold text-foreground mb-1">
                   Qualification Fit Distribution
                 </div>
@@ -339,7 +352,7 @@ export default function FinalReportPage() {
             )}
 
             {report.leads.length === 0 ? (
-              <div className="rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground">
+              <div className="cosmic-card p-6 text-sm text-muted-foreground">
                 No customer organizations remain after founder review.
               </div>
             ) : (
@@ -347,7 +360,7 @@ export default function FinalReportPage() {
                 {report.leads.map((lead) => (
                   <article
                     key={lead.id}
-                    className="rounded-xl border border-border bg-card p-5 space-y-3.5"
+                    className="cosmic-card cosmic-card-interactive p-5 space-y-3.5"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0">
@@ -359,7 +372,7 @@ export default function FinalReportPage() {
                         </p>
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <Badge variant="outline" className="font-mono text-xs bg-muted/50">
+                        <Badge variant="outline" className="rounded-full font-mono text-xs bg-secondary/70">
                           Fit {lead.qualification_score}/100
                         </Badge>
                         <EvidenceBadge status={lead.evidence_status} />
@@ -378,16 +391,16 @@ export default function FinalReportPage() {
                     </div>
 
                     {lead.qualification_breakdown.length > 0 && (
-                      <div className="overflow-x-auto rounded-lg border border-border">
+                      <div className="overflow-x-auto rounded-xl border border-border/80">
                         <table className="w-full min-w-[420px] text-left text-xs border-collapse">
                           <thead>
-                            <tr className="border-b border-border bg-muted/40 text-muted-foreground">
+                            <tr className="border-b border-border/70 bg-secondary/50 text-muted-foreground">
                               <th className="py-2 px-3 font-medium">Qualification Criterion</th>
                               <th className="py-2 px-3 font-medium">Notes</th>
                               <th className="py-2 px-3 font-medium text-right">Score</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-border">
+                          <tbody className="divide-y divide-border/60">
                             {lead.qualification_breakdown.map((crit, idx) => (
                               <tr key={idx}>
                                 <td className="py-2 px-3 font-medium text-foreground">
@@ -407,20 +420,20 @@ export default function FinalReportPage() {
                     )}
 
                     {lead.assumptions.length > 0 && (
-                      <div className="rounded-md border border-amber-200 dark:border-amber-900/50 bg-amber-50/50 dark:bg-amber-950/20 px-3 py-2 text-xs text-amber-950 dark:text-amber-200">
+                      <div className="rounded-xl border border-amber-400/35 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-950 dark:text-amber-200">
                         <span className="font-semibold">Missing Info &amp; Caveats:</span>{" "}
                         {lead.assumptions.join(" · ")}
                       </div>
                     )}
 
                     {lead.founder_note && (
-                      <div className="rounded-md border border-primary/20 bg-accent/55 px-3 py-2 text-xs text-foreground">
+                      <div className="rounded-xl border border-primary/25 bg-primary/10 px-3.5 py-2.5 text-xs text-foreground">
                         <span className="font-semibold text-primary">Founder Note:</span>{" "}
                         {lead.founder_note}
                       </div>
                     )}
 
-                    <div className="rounded-lg border border-border bg-muted/35 p-3.5 space-y-2">
+                    <div className="rounded-xl border border-border/80 bg-secondary/45 p-3.5 space-y-2">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-medium text-muted-foreground">
                           Suggested Outreach Draft (Copy to review &amp; send manually)
@@ -429,12 +442,12 @@ export default function FinalReportPage() {
                           type="button"
                           size="sm"
                           variant="outline"
-                          className="h-7 text-xs"
+                          className="h-7 rounded-lg text-xs"
                           onClick={() => handleCopyDraft(lead.id, lead.outreach_draft)}
                         >
                           {copiedLeadId === lead.id ? (
                             <>
-                              <Check className="h-3 w-3 mr-1 text-emerald-600 dark:text-emerald-400" />
+                              <Check className="h-3 w-3 mr-1 text-emerald-600 dark:text-lime-400" />
                               Copied
                             </>
                           ) : (
@@ -458,11 +471,11 @@ export default function FinalReportPage() {
           </section>
 
           {/* 05. Investor Discovery */}
-          <section id="investor-discovery" className="scroll-mt-20 space-y-4">
+          <section id="investor-discovery" className="scroll-mt-24 space-y-4">
             <SectionHeading num="05" title={`Investor Discovery (${report.investors.length})`} />
 
             {report.investors.length === 0 ? (
-              <div className="rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground">
+              <div className="cosmic-card p-6 text-sm text-muted-foreground">
                 No investors remain after founder review.
               </div>
             ) : (
@@ -470,7 +483,7 @@ export default function FinalReportPage() {
                 {report.investors.map((inv) => (
                   <article
                     key={inv.id}
-                    className="rounded-xl border border-border bg-card p-5 space-y-3"
+                    className="cosmic-card cosmic-card-interactive p-5 space-y-3"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
@@ -501,7 +514,7 @@ export default function FinalReportPage() {
 
                     <div className="flex flex-wrap gap-1.5">
                       {inv.stage_focus.map((st) => (
-                        <Badge key={st} variant="outline" className="text-[11px] bg-background">
+                        <Badge key={st} variant="outline" className="rounded-full text-[11px] bg-secondary/70">
                           {st}
                         </Badge>
                       ))}
@@ -509,27 +522,27 @@ export default function FinalReportPage() {
                         <Badge
                           key={sec}
                           variant="outline"
-                          className="text-[11px] bg-accent text-accent-foreground border-primary/20"
+                          className="rounded-full text-[11px] bg-primary/12 text-primary border-primary/25"
                         >
                           {sec}
                         </Badge>
                       ))}
                       {inv.geography_focus.map((geo) => (
-                        <Badge key={geo} variant="outline" className="text-[11px] bg-muted/50">
+                        <Badge key={geo} variant="outline" className="rounded-full text-[11px] bg-secondary/60">
                           {geo}
                         </Badge>
                       ))}
                     </div>
 
                     {inv.verification_gaps.length > 0 && (
-                      <div className="rounded-md border border-amber-200 dark:border-amber-900/50 bg-amber-50/50 dark:bg-amber-950/20 px-3 py-2 text-xs text-amber-950 dark:text-amber-200">
+                      <div className="rounded-xl border border-amber-400/35 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-950 dark:text-amber-200">
                         <span className="font-semibold">Verification Gaps:</span>{" "}
                         {inv.verification_gaps.join(" · ")}
                       </div>
                     )}
 
                     {inv.founder_note && (
-                      <div className="rounded-md border border-primary/20 bg-accent/55 px-3 py-2 text-xs text-foreground">
+                      <div className="rounded-xl border border-primary/25 bg-primary/10 px-3.5 py-2.5 text-xs text-foreground">
                         <span className="font-semibold text-primary">Founder Note:</span>{" "}
                         {inv.founder_note}
                       </div>
@@ -543,10 +556,10 @@ export default function FinalReportPage() {
           </section>
 
           {/* 06. Risks & Assumptions */}
-          <section id="risks-assumptions" className="scroll-mt-20 space-y-4">
+          <section id="risks-assumptions" className="scroll-mt-24 space-y-4">
             <SectionHeading num="06" title="Risks & Assumptions" />
             <div className="grid gap-5 lg:grid-cols-2">
-              <div className="rounded-xl border border-border bg-card p-5 space-y-3">
+              <div className="cosmic-card p-5 space-y-3">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Strategic Risks
                 </h3>
@@ -557,7 +570,7 @@ export default function FinalReportPage() {
                     {report.risks.map((r, idx) => (
                       <div
                         key={idx}
-                        className="rounded-lg border border-border bg-muted/30 p-3.5 space-y-1.5"
+                        className="rounded-xl border border-border/80 bg-secondary/45 p-3.5 space-y-1.5"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-xs font-semibold text-foreground">{r.title}</span>
@@ -577,9 +590,9 @@ export default function FinalReportPage() {
                 )}
               </div>
 
-              <div className="rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/30 dark:bg-amber-950/15 p-5 space-y-3">
+              <div className="cosmic-card border-amber-400/35 bg-amber-500/8 p-5 space-y-3">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-amber-950 dark:text-amber-200 flex items-center gap-2">
-                  <AlertTriangle className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+                  <AlertTriangle className="h-3.5 w-3.5 text-amber-500" />
                   Key Assumptions &amp; Unverified Claims
                 </h3>
                 {report.key_assumptions.length === 0 ? (
@@ -598,10 +611,10 @@ export default function FinalReportPage() {
           </section>
 
           {/* 07. Validation Experiments */}
-          <section id="validation-experiments" className="scroll-mt-20 space-y-4">
+          <section id="validation-experiments" className="scroll-mt-24 space-y-4">
             <SectionHeading num="07" title="Validation Experiments" />
             {report.validation_experiments.length === 0 ? (
-              <div className="rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground">
+              <div className="cosmic-card p-6 text-sm text-muted-foreground">
                 No validation experiments recorded.
               </div>
             ) : (
@@ -609,11 +622,11 @@ export default function FinalReportPage() {
                 {report.validation_experiments.map((exp, idx) => (
                   <div
                     key={idx}
-                    className="rounded-xl border border-border bg-card p-5 space-y-2.5"
+                    className="cosmic-card cosmic-card-interactive p-5 space-y-2.5"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <h3 className="text-xs font-semibold text-foreground">{exp.hypothesis}</h3>
-                      <Badge variant="outline" className="font-mono text-[10px] shrink-0">
+                      <Badge variant="outline" className="rounded-full font-mono text-[10px] shrink-0">
                         {exp.timeframe}
                       </Badge>
                     </div>
@@ -630,8 +643,8 @@ export default function FinalReportPage() {
           </section>
 
           {/* 08. Execution Roadmap */}
-          <section id="execution-roadmap" className="scroll-mt-20 space-y-4">
-            <div className="flex items-baseline justify-between border-b border-border pb-2.5">
+          <section id="execution-roadmap" className="scroll-mt-24 space-y-4">
+            <div className="flex items-baseline justify-between border-b border-border/70 pb-2.5">
               <h2 className="text-lg font-semibold tracking-tight text-foreground flex items-center gap-2.5">
                 <span className="font-mono text-xs text-primary">08</span>
                 <span>Execution Roadmap</span>
@@ -642,14 +655,14 @@ export default function FinalReportPage() {
               </span>
             </div>
 
-            <div className="divide-y divide-border rounded-xl border border-border bg-card overflow-hidden">
+            <div className="cosmic-card divide-y divide-border/60 overflow-hidden">
               {report.action_plan_30_days.map((step, idx) => (
                 <div
                   key={idx}
                   className="p-5 grid gap-3 sm:grid-cols-[120px_minmax(0,1fr)] items-start"
                 >
                   <div className="space-y-1">
-                    <Badge className="bg-primary text-primary-foreground text-[11px] font-mono">
+                    <Badge className="rounded-full bg-gradient-to-r from-violet-600 to-purple-600 text-white text-[11px] font-mono">
                       {step.week}
                     </Badge>
                     <div className="text-xs font-medium text-muted-foreground">
@@ -668,11 +681,11 @@ export default function FinalReportPage() {
           </section>
 
           {/* Technical Provenance */}
-          <details className="rounded-xl border border-border bg-card px-5 py-3.5 text-xs text-muted-foreground">
+          <details className="cosmic-card px-5 py-3.5 text-xs text-muted-foreground">
             <summary className="cursor-pointer font-medium hover:text-foreground select-none">
               Technical report metadata &amp; provenance
             </summary>
-            <div className="mt-3 grid gap-1.5 sm:grid-cols-2 font-mono text-[11px] border-t border-border pt-3">
+            <div className="mt-3 grid gap-1.5 sm:grid-cols-2 font-mono text-[11px] border-t border-border/70 pt-3">
               <div>Report ID: {report.id}</div>
               <div>Research Run: {report.research_run_id}</div>
               <div>
@@ -683,9 +696,9 @@ export default function FinalReportPage() {
           </details>
         </div>
 
-        {/* Sticky Document Outline */}
-        <aside className="hidden lg:block sticky top-6">
-          <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+        {/* Sticky Cosmic Outline */}
+        <aside className="hidden lg:block sticky top-20">
+          <div className="cosmic-card p-4 space-y-3">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
               Contents
             </p>
@@ -694,24 +707,24 @@ export default function FinalReportPage() {
                 <a
                   key={sec.id}
                   href={`#${sec.id}`}
-                  className="flex items-center gap-2 rounded-md px-2 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                  className="flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:bg-secondary/70 transition-colors"
                 >
                   <span className="font-mono text-[10px] text-primary">{sec.num}</span>
                   <span className="truncate">{sec.label}</span>
                 </a>
               ))}
             </nav>
-            <div className="border-t border-border pt-3 space-y-2">
+            <div className="border-t border-border/70 pt-3 space-y-2">
               <Button
                 size="sm"
-                className="w-full"
+                className="cosmic-btn-primary h-9 w-full rounded-xl text-xs font-semibold"
                 onClick={handleExportMarkdown}
                 disabled={exporting}
               >
                 <Download className="h-3.5 w-3.5 mr-1.5" />
                 Download .md
               </Button>
-              <Button asChild size="sm" variant="outline" className="w-full">
+              <Button asChild size="sm" variant="outline" className="h-9 w-full rounded-xl text-xs">
                 <a
                   href={foundrApi.reportJsonExportUrl(report.id)}
                   target="_blank"
@@ -739,7 +752,7 @@ function SectionHeading({
   aside?: string;
 }) {
   return (
-    <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-2.5">
+    <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border/70 pb-2.5">
       <h2 className="text-lg font-semibold tracking-tight text-foreground flex items-baseline gap-2.5">
         <span className="font-mono text-xs text-primary">{num}</span>
         <span>{title}</span>
@@ -751,10 +764,10 @@ function SectionHeading({
 
 function SeverityBadge({ severity }: { severity: "high" | "medium" | "low" }) {
   const styles: Record<"high" | "medium" | "low", string> = {
-    high: "border-rose-300 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300",
+    high: "rounded-full border-rose-400/40 bg-rose-500/12 text-rose-700 dark:text-rose-300",
     medium:
-      "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300",
-    low: "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300",
+      "rounded-full border-amber-400/40 bg-amber-500/12 text-amber-800 dark:text-amber-300",
+    low: "rounded-full border-emerald-400/40 bg-emerald-500/12 text-emerald-700 dark:border-lime-400/35 dark:bg-lime-400/15 dark:text-lime-300",
   };
   return (
     <Badge variant="outline" className={`${styles[severity]} font-mono uppercase text-[10px]`}>

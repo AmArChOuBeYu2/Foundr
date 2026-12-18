@@ -60,8 +60,8 @@ export default function VenturesPage() {
   });
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-border pb-5">
+    <div className="mx-auto max-w-6xl space-y-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-border/70 pb-5">
         <div>
           <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
             Portfolio Directory
@@ -72,21 +72,28 @@ export default function VenturesPage() {
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <Button variant="outline" size="sm" onClick={refreshProjects} disabled={loading}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={refreshProjects}
+            disabled={loading}
+            className="h-9 rounded-xl border-border bg-secondary/75"
+          >
             <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${loading ? "animate-spin" : ""}`} />
             Refresh
           </Button>
-          <Button asChild size="sm">
-            <Link href="/new">
-              <Plus className="h-3.5 w-3.5 mr-1.5" />
-              New Venture
-            </Link>
-          </Button>
+          <Link
+            href="/new"
+            className="cosmic-btn-primary inline-flex h-9 items-center gap-1.5 rounded-xl px-4 text-xs font-semibold"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            New Venture
+          </Link>
         </div>
       </div>
 
       {error && (
-        <Alert variant="destructive">
+        <Alert variant="destructive" className="rounded-2xl">
           <AlertCircle className="h-4 w-4" />
           <AlertTitle>Unable to load ventures</AlertTitle>
           <AlertDescription className="text-xs">{error}</AlertDescription>
@@ -101,20 +108,20 @@ export default function VenturesPage() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter by venture, industry, or geography…"
             aria-label="Filter ventures"
-            className="bg-card"
+            className="h-10 rounded-xl bg-secondary/60"
           />
         </div>
       )}
 
       {loading ? (
-        <div className="space-y-2.5">
+        <div className="space-y-3">
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="h-24 rounded-xl border border-border bg-card animate-pulse" />
+            <div key={i} className="cosmic-card h-24 animate-pulse" />
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-xl border border-border bg-card py-12 px-4 text-center">
-          <Briefcase className="mx-auto h-7 w-7 text-muted-foreground/60" aria-hidden="true" />
+        <div className="cosmic-card py-12 px-4 text-center">
+          <Briefcase className="mx-auto h-7 w-7 text-primary/70" aria-hidden="true" />
           <p className="mt-3 text-sm font-medium text-foreground">
             {projects.length === 0 ? "No ventures created yet" : "No ventures match your filter"}
           </p>
@@ -124,17 +131,20 @@ export default function VenturesPage() {
               : "Try clearing your search filter."}
           </p>
           {projects.length === 0 && (
-            <Button asChild size="sm" className="mt-4">
-              <Link href="/new">Start Research</Link>
-            </Button>
+            <Link
+              href="/new"
+              className="cosmic-btn-primary mt-4 inline-flex h-9 items-center rounded-xl px-4 text-xs font-semibold"
+            >
+              Start Research
+            </Link>
           )}
         </div>
       ) : (
-        <div className="divide-y divide-border rounded-xl border border-border bg-card overflow-hidden">
+        <div className="grid gap-3">
           {filtered.map((proj) => (
             <div
               key={proj.id}
-              className="p-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between hover:bg-muted/25 transition-colors"
+              className="cosmic-card cosmic-card-interactive p-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between"
             >
               <div className="min-w-0 space-y-1.5 flex-1">
                 <div className="flex flex-wrap items-center gap-2.5">
@@ -152,16 +162,19 @@ export default function VenturesPage() {
 
               <div className="flex flex-wrap items-center gap-2 shrink-0">
                 {proj.latest_run_id && (
-                  <Button asChild variant="outline" size="sm">
+                  <Button asChild variant="outline" size="sm" className="h-9 rounded-xl">
                     <Link href={`/research/${proj.latest_run_id}`}>
                       Latest Research
                       <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
                     </Link>
                   </Button>
                 )}
-                <Button asChild size="sm">
-                  <Link href={`/new?projectId=${proj.id}`}>New Run</Link>
-                </Button>
+                <Link
+                  href={`/new?projectId=${proj.id}`}
+                  className="cosmic-btn-primary inline-flex h-9 items-center rounded-xl px-3.5 text-xs font-semibold"
+                >
+                  New Run
+                </Link>
               </div>
             </div>
           ))}

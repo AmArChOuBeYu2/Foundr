@@ -7,9 +7,9 @@ export function EvidenceBadge({ status }: { status: EvidenceStatus }) {
     return (
       <Badge
         variant="outline"
-        className="border-emerald-300/80 bg-emerald-50/90 text-emerald-900 dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-300 font-medium gap-1 text-[11px]"
+        className="rounded-full border-emerald-400/40 bg-emerald-500/12 text-emerald-700 dark:border-lime-400/35 dark:bg-lime-400/15 dark:text-lime-300 font-medium gap-1 text-[11px] px-2.5 py-0.5"
       >
-        <CheckCircle2 className="h-3 w-3 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
+        <CheckCircle2 className="h-3 w-3 text-emerald-600 dark:text-lime-400" aria-hidden="true" />
         Verified
       </Badge>
     );
@@ -18,9 +18,9 @@ export function EvidenceBadge({ status }: { status: EvidenceStatus }) {
     return (
       <Badge
         variant="outline"
-        className="border-amber-300/80 bg-amber-50/90 text-amber-900 dark:border-amber-800/70 dark:bg-amber-950/50 dark:text-amber-300 font-medium gap-1 text-[11px]"
+        className="rounded-full border-amber-400/45 bg-amber-500/12 text-amber-800 dark:border-amber-400/35 dark:bg-amber-400/15 dark:text-amber-300 font-medium gap-1 text-[11px] px-2.5 py-0.5"
       >
-        <AlertTriangle className="h-3 w-3 text-amber-700 dark:text-amber-400" aria-hidden="true" />
+        <AlertTriangle className="h-3 w-3 text-amber-600 dark:text-amber-300" aria-hidden="true" />
         Partially Verified
       </Badge>
     );
@@ -28,9 +28,9 @@ export function EvidenceBadge({ status }: { status: EvidenceStatus }) {
   return (
     <Badge
       variant="outline"
-      className="border-rose-300/80 bg-rose-50/90 text-rose-900 dark:border-rose-800/70 dark:bg-rose-950/50 dark:text-rose-300 font-medium gap-1 text-[11px]"
+      className="rounded-full border-rose-400/45 bg-rose-500/12 text-rose-800 dark:border-rose-400/35 dark:bg-rose-500/15 dark:text-rose-300 font-medium gap-1 text-[11px] px-2.5 py-0.5"
     >
-      <HelpCircle className="h-3 w-3 text-rose-700 dark:text-rose-400" aria-hidden="true" />
+      <HelpCircle className="h-3 w-3 text-rose-600 dark:text-rose-400" aria-hidden="true" />
       Unverified
     </Badge>
   );
@@ -42,15 +42,15 @@ export function RunStatusBadge({ status }: { status: RunLifecycleStatus | string
       return (
         <Badge
           variant="outline"
-          className="border-emerald-300/80 bg-emerald-50/90 text-emerald-900 dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-300 gap-1 text-[11px]"
+          className="rounded-full border-emerald-400/40 bg-emerald-500/12 text-emerald-700 dark:border-lime-400/35 dark:bg-lime-400/15 dark:text-lime-300 gap-1 text-[11px] px-2.5 py-0.5"
         >
-          <CheckCircle2 className="h-3 w-3 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
+          <CheckCircle2 className="h-3 w-3 text-emerald-600 dark:text-lime-400" aria-hidden="true" />
           Report Ready
         </Badge>
       );
     case "awaiting_human_review":
       return (
-        <Badge className="bg-primary text-primary-foreground hover:bg-primary gap-1 text-[11px]">
+        <Badge className="rounded-full bg-gradient-to-r from-violet-600 to-purple-600 text-white border border-violet-300/30 shadow-[0_0_16px_rgba(139,92,246,0.35)] hover:from-violet-600 hover:to-purple-600 gap-1 text-[11px] px-2.5 py-0.5">
           <AlertTriangle className="h-3 w-3" aria-hidden="true" />
           Needs Review
         </Badge>
@@ -59,7 +59,7 @@ export function RunStatusBadge({ status }: { status: RunLifecycleStatus | string
       return (
         <Badge
           variant="outline"
-          className="border-border bg-muted text-muted-foreground gap-1 text-[11px]"
+          className="rounded-full border-border bg-muted text-muted-foreground gap-1 text-[11px] px-2.5 py-0.5"
         >
           <XCircle className="h-3 w-3" aria-hidden="true" />
           Rejected
@@ -69,9 +69,9 @@ export function RunStatusBadge({ status }: { status: RunLifecycleStatus | string
       return (
         <Badge
           variant="outline"
-          className="border-rose-300/80 bg-rose-50/90 text-rose-900 dark:border-rose-800/70 dark:bg-rose-950/50 dark:text-rose-300 gap-1 text-[11px]"
+          className="rounded-full border-rose-400/45 bg-rose-500/12 text-rose-800 dark:border-rose-400/35 dark:bg-rose-500/15 dark:text-rose-300 gap-1 text-[11px] px-2.5 py-0.5"
         >
-          <XCircle className="h-3 w-3 text-rose-700 dark:text-rose-400" aria-hidden="true" />
+          <XCircle className="h-3 w-3 text-rose-600 dark:text-rose-400" aria-hidden="true" />
           Failed
         </Badge>
       );
@@ -80,9 +80,9 @@ export function RunStatusBadge({ status }: { status: RunLifecycleStatus | string
       return (
         <Badge
           variant="outline"
-          className="border-primary/35 bg-accent text-accent-foreground gap-1 text-[11px]"
+          className="rounded-full border-violet-400/45 bg-violet-500/15 text-violet-700 dark:text-violet-300 gap-1.5 text-[11px] px-2.5 py-0.5"
         >
-          <Clock className="h-3 w-3" aria-hidden="true" />
+          <Clock className="h-3 w-3 animate-pulse" aria-hidden="true" />
           {status === "synthesizing" ? "Synthesizing" : "In Progress"}
         </Badge>
       );
@@ -90,7 +90,7 @@ export function RunStatusBadge({ status }: { status: RunLifecycleStatus | string
       return (
         <Badge
           variant="outline"
-          className="border-border bg-muted text-muted-foreground gap-1 text-[11px]"
+          className="rounded-full border-border bg-muted/80 text-muted-foreground gap-1 text-[11px] px-2.5 py-0.5"
         >
           <Clock className="h-3 w-3" aria-hidden="true" />
           Queued

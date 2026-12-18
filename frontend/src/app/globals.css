@@ -39,68 +39,74 @@
 }
 
 :root {
-  --background: #f8f7f5;
-  --foreground: #0f172a;
+  --background: #f4f2fc;
+  --foreground: #0f1021;
   --card: #ffffff;
-  --card-foreground: #0f172a;
+  --card-foreground: #0f1021;
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --surface-subtle: #f2f0ec;
-  --primary: #4338ca;
+  --popover-foreground: #0f1021;
+  --surface-subtle: #ece9f8;
+  --primary: #7c3aed;
   --primary-foreground: #ffffff;
-  --secondary: #efede8;
-  --secondary-foreground: #1e293b;
-  --muted: #f1efe9;
-  --muted-foreground: #526075;
-  --accent: #eef2ff;
-  --accent-foreground: #312e81;
-  --destructive: #be123c;
-  --border: #e4e1d8;
-  --input: #d6d3c9;
-  --ring: #4f46e5;
-  --sidebar: #fbfaf8;
-  --sidebar-foreground: #1e293b;
-  --sidebar-border: #e6e3da;
-  --sidebar-accent: #eef2ff;
-  --sidebar-accent-foreground: #312e81;
-  --chart-grid: #e6e3da;
-  --chart-axis: #64748b;
+  --secondary: #eae5fb;
+  --secondary-foreground: #1e1b4b;
+  --muted: #edeaf7;
+  --muted-foreground: #5a5776;
+  --accent: #ede9fe;
+  --accent-foreground: #4c1d95;
+  --destructive: #dc2626;
+  --border: #ddd8ef;
+  --input: #d2cbe8;
+  --ring: #8b5cf6;
+  --sidebar: #f8f7fd;
+  --sidebar-foreground: #1e1b4b;
+  --sidebar-border: #e1dcf2;
+  --sidebar-accent: #ede9fe;
+  --sidebar-accent-foreground: #4c1d95;
+  --chart-grid: #e4dff4;
+  --chart-axis: #646182;
   --chart-tooltip-bg: #ffffff;
-  --chart-tooltip-border: #e4e1d8;
-  --chart-bar-primary: #4338ca;
-  --radius: 0.5rem;
+  --chart-tooltip-border: #ddd8ef;
+  --chart-bar-primary: #7c3aed;
+  --shell-bg: rgba(255, 255, 255, 0.92);
+  --shell-border: rgba(124, 58, 237, 0.16);
+  --card-elevated: rgba(247, 245, 253, 0.95);
+  --radius: 0.75rem;
 }
 
 .dark {
-  --background: #090d16;
-  --foreground: #f1f5f9;
-  --card: #0f1523;
-  --card-foreground: #f1f5f9;
-  --popover: #111827;
-  --popover-foreground: #f1f5f9;
-  --surface-subtle: #151d2e;
-  --primary: #6366f1;
+  --background: #070812;
+  --foreground: #f4f4fb;
+  --card: #111320;
+  --card-foreground: #f4f4fb;
+  --popover: #141626;
+  --popover-foreground: #f4f4fb;
+  --surface-subtle: #16192a;
+  --primary: #8b5cf6;
   --primary-foreground: #ffffff;
-  --secondary: #192234;
-  --secondary-foreground: #e2e8f0;
-  --muted: #151d2e;
-  --muted-foreground: #94a3b8;
-  --accent: #1c2541;
-  --accent-foreground: #c7d2fe;
+  --secondary: #191c2e;
+  --secondary-foreground: #e5e4f5;
+  --muted: #171a2b;
+  --muted-foreground: #9698b4;
+  --accent: #221d42;
+  --accent-foreground: #ddd6fe;
   --destructive: #f43f5e;
-  --border: #202a3f;
-  --input: #2d3a54;
-  --ring: #818cf8;
-  --sidebar: #070b13;
-  --sidebar-foreground: #cbd5e1;
-  --sidebar-border: #1b2336;
-  --sidebar-accent: #18213b;
-  --sidebar-accent-foreground: #e0e7ff;
-  --chart-grid: #202a3f;
-  --chart-axis: #94a3b8;
-  --chart-tooltip-bg: #0f1523;
-  --chart-tooltip-border: #2d3a54;
-  --chart-bar-primary: #818cf8;
+  --border: #22253a;
+  --input: #2b2f48;
+  --ring: #a78bfa;
+  --sidebar: #0d0f1a;
+  --sidebar-foreground: #d8d9ec;
+  --sidebar-border: #202338;
+  --sidebar-accent: #231e44;
+  --sidebar-accent-foreground: #ede9fe;
+  --chart-grid: #1e2136;
+  --chart-axis: #8e90ad;
+  --chart-tooltip-bg: #141626;
+  --chart-tooltip-border: #2e3250;
+  --chart-bar-primary: #8b5cf6;
+  --shell-bg: rgba(11, 13, 21, 0.94);
+  --shell-border: rgba(139, 92, 246, 0.18);
+  --card-elevated: rgba(18, 20, 33, 0.92);
 }
 
 @layer base {
@@ -116,9 +122,120 @@
   }
 }
 
+/* Cosmic backdrop layers (dark-first with subtle violet nebula light beam + crisp light companion) */
+.cosmic-canvas {
+  background-color: var(--background);
+  background-image:
+    radial-gradient(ellipse 68% 45% at 88% 8%, rgba(139, 92, 246, 0.16), transparent 65%),
+    radial-gradient(circle at 12% 90%, rgba(99, 102, 241, 0.1), transparent 52%),
+    linear-gradient(125deg, rgba(167, 139, 250, 0.08) 0%, transparent 58%);
+  background-attachment: fixed;
+}
+
+.dark .cosmic-canvas {
+  background-color: #060711;
+  background-image:
+    radial-gradient(1.2px 1.2px at 14% 22%, rgba(255, 255, 255, 0.28), transparent 100%),
+    radial-gradient(1px 1px at 78% 34%, rgba(221, 214, 254, 0.3), transparent 100%),
+    radial-gradient(1px 1px at 42% 84%, rgba(196, 181, 253, 0.24), transparent 100%),
+    radial-gradient(1.3px 1.3px at 90% 76%, rgba(255, 255, 255, 0.22), transparent 100%),
+    radial-gradient(ellipse 62% 48% at 85% 10%, rgba(196, 181, 253, 0.36), rgba(109, 40, 217, 0.14) 46%, transparent 74%),
+    radial-gradient(ellipse 52% 42% at 15% 88%, rgba(79, 70, 229, 0.2), transparent 62%),
+    linear-gradient(124deg, rgba(139, 92, 246, 0.22) 0%, rgba(30, 27, 75, 0.18) 38%, rgba(6, 7, 17, 0) 70%);
+  background-attachment: fixed;
+}
+
+.cosmic-shell {
+  background-color: var(--shell-bg);
+  border: 1px solid var(--shell-border);
+  box-shadow:
+    0 24px 64px -20px rgba(76, 29, 149, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.dark .cosmic-shell {
+  background-color: rgba(11, 13, 21, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 32px 96px -24px rgba(3, 4, 14, 0.88),
+    0 0 0 1px rgba(139, 92, 246, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.cosmic-card {
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.dark .cosmic-card {
+  background: linear-gradient(180deg, rgba(20, 22, 36, 0.96) 0%, rgba(14, 16, 27, 0.98) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 12px 32px -16px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.cosmic-card-interactive:hover {
+  border-color: rgba(139, 92, 246, 0.45);
+}
+
+.dark .cosmic-card-interactive:hover {
+  border-color: rgba(167, 139, 250, 0.38);
+  box-shadow:
+    0 16px 36px -14px rgba(76, 29, 149, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.cosmic-feature-violet {
+  background: linear-gradient(155deg, #8b5cf6 0%, #6d28d9 56%, #531fb4 100%);
+  border: 1px solid rgba(221, 214, 254, 0.28);
+  color: #ffffff;
+  box-shadow:
+    0 20px 50px -16px rgba(109, 40, 217, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.cosmic-btn-primary {
+  background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 55%, #6d28d9 100%);
+  color: #ffffff;
+  border: 1px solid rgba(221, 214, 254, 0.24);
+  box-shadow:
+    0 6px 20px -4px rgba(124, 58, 237, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition: filter 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.cosmic-btn-primary:hover {
+  filter: brightness(1.08);
+  box-shadow:
+    0 8px 26px -4px rgba(139, 92, 246, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
 .foundr-grid-surface {
   background-image:
-    linear-gradient(to right, var(--border) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--border) 1px, transparent 1px);
-  background-size: 36px 36px;
+    linear-gradient(to right, var(--chart-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--chart-grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+@keyframes cosmicShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.animate-cosmic-shimmer {
+  animation: cosmicShimmer 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-cosmic-shimmer {
+    animation: none;
+  }
 }

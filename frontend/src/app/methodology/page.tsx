@@ -57,8 +57,8 @@ export default function MethodologyPage() {
           : "in-memory dev";
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 space-y-8">
-      <div className="border-b border-border pb-5">
+    <div className="mx-auto max-w-5xl space-y-8">
+      <div className="border-b border-border/70 pb-5">
         <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
           Transparency &amp; Responsible AI
         </p>
@@ -72,8 +72,8 @@ export default function MethodologyPage() {
         </p>
       </div>
 
-      <section className="rounded-xl border border-border bg-card overflow-hidden">
-        <div className="border-b border-border px-5 py-4">
+      <section className="cosmic-card overflow-hidden">
+        <div className="border-b border-border/70 px-5 py-4">
           <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
             <Cpu className="h-4 w-4 text-primary" />
             Runtime Models, Search &amp; Persistence Stack
@@ -85,59 +85,59 @@ export default function MethodologyPage() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[540px] text-left text-xs border-collapse">
             <thead>
-              <tr className="border-b border-border bg-muted/40 text-muted-foreground">
+              <tr className="border-b border-border/70 bg-secondary/50 text-muted-foreground">
                 <th className="py-2.5 px-5 font-semibold">Component</th>
                 <th className="py-2.5 px-4 font-semibold">Provider / Tier</th>
                 <th className="py-2.5 px-4 font-semibold">Role</th>
                 <th className="py-2.5 px-5 font-semibold">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border text-foreground">
+            <tbody className="divide-y divide-border/60 text-foreground">
               <tr>
-                <td className="py-3 px-5 font-medium">Primary Reasoning LLM</td>
-                <td className="py-3 px-4 font-mono">
+                <td className="py-3.5 px-5 font-medium">Primary Reasoning LLM</td>
+                <td className="py-3.5 px-4 font-mono">
                   {health
                     ? `${health.llm_provider} (${health.llm_model})`
                     : "Google Gemini Free Tier (gemini-3.1-flash-lite)"}
                 </td>
-                <td className="py-3 px-4 text-muted-foreground">
+                <td className="py-3.5 px-4 text-muted-foreground">
                   Structured extraction &amp; post-approval synthesis (~5 calls/run)
                 </td>
-                <td className="py-3 px-5 font-mono">{llmStatusText}</td>
+                <td className="py-3.5 px-5 font-mono text-primary">{llmStatusText}</td>
               </tr>
               <tr>
-                <td className="py-3 px-5 font-medium">Open-Weight Abstraction</td>
-                <td className="py-3 px-4 font-mono">LLM_PROVIDER=open_weight (Ollama / vLLM)</td>
-                <td className="py-3 px-4 text-muted-foreground">
+                <td className="py-3.5 px-5 font-medium">Open-Weight Abstraction</td>
+                <td className="py-3.5 px-4 font-mono">LLM_PROVIDER=open_weight (Ollama / vLLM)</td>
+                <td className="py-3.5 px-4 text-muted-foreground">
                   Drop-in local/open-weight replacement without rewriting agents
                 </td>
-                <td className="py-3 px-5 font-mono">supported</td>
+                <td className="py-3.5 px-5 font-mono text-primary">supported</td>
               </tr>
               <tr>
-                <td className="py-3 px-5 font-medium">Live Web Research</td>
-                <td className="py-3 px-4 font-mono">Tavily Search API (Free Plan)</td>
-                <td className="py-3 px-4 text-muted-foreground">
+                <td className="py-3.5 px-5 font-medium">Live Web Research</td>
+                <td className="py-3.5 px-4 font-mono">Tavily Search API (Free Plan)</td>
+                <td className="py-3.5 px-4 text-muted-foreground">
                   Public source discovery &amp; URL/date capture (~10 queries/run)
                 </td>
-                <td className="py-3 px-5 font-mono">{tavilyStatusText}</td>
+                <td className="py-3.5 px-5 font-mono text-primary">{tavilyStatusText}</td>
               </tr>
               <tr>
-                <td className="py-3 px-5 font-medium">Workflow &amp; Checkpointer</td>
-                <td className="py-3 px-4 font-mono">LangGraph + MemorySaver / AsyncPostgresSaver</td>
-                <td className="py-3 px-4 text-muted-foreground">
+                <td className="py-3.5 px-5 font-medium">Workflow &amp; Checkpointer</td>
+                <td className="py-3.5 px-4 font-mono">LangGraph + MemorySaver / AsyncPostgresSaver</td>
+                <td className="py-3.5 px-4 text-muted-foreground">
                   Parallel orchestration + mandatory interrupt() resume
                 </td>
-                <td className="py-3 px-5 font-mono">{persistenceStatusText}</td>
+                <td className="py-3.5 px-5 font-mono text-primary">{persistenceStatusText}</td>
               </tr>
             </tbody>
           </table>
         </div>
       </section>
 
-      <div className="grid gap-px rounded-xl border border-border bg-border overflow-hidden md:grid-cols-2">
-        <div className="bg-card p-6 space-y-2.5">
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="cosmic-card p-6 space-y-2.5">
           <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
-            <SearchCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+            <SearchCheck className="h-4 w-4 text-emerald-600 dark:text-lime-400" />
             Deterministic Citation Verification
           </h3>
           <p className="text-xs leading-relaxed text-muted-foreground">
@@ -158,7 +158,7 @@ export default function MethodologyPage() {
           </ul>
         </div>
 
-        <div className="bg-card p-6 space-y-2.5">
+        <div className="cosmic-card p-6 space-y-2.5">
           <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-primary" />
             Human-in-the-Loop Governance
@@ -178,9 +178,9 @@ export default function MethodologyPage() {
           </ul>
         </div>
 
-        <div className="bg-card p-6 space-y-2">
+        <div className="cosmic-card p-6 space-y-2">
           <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
-            <Lock className="h-4 w-4 text-foreground" />
+            <Lock className="h-4 w-4 text-primary" />
             Privacy &amp; Contact Protection
           </h3>
           <p className="text-xs leading-relaxed text-muted-foreground">
@@ -190,9 +190,9 @@ export default function MethodologyPage() {
           </p>
         </div>
 
-        <div className="bg-card p-6 space-y-2">
+        <div className="cosmic-card p-6 space-y-2">
           <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
-            <Database className="h-4 w-4 text-foreground" />
+            <Database className="h-4 w-4 text-primary" />
             Development AI Coding Assistance Disclosure
           </h3>
           <p className="text-xs leading-relaxed text-muted-foreground">
