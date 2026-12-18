@@ -6,7 +6,6 @@ import { AlertCircle, ArrowRight, FlaskConical, Plus, RefreshCw } from "lucide-r
 import { RunStatusBadge } from "@/components/status-badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { foundrApi } from "@/lib/api";
 import type { ResearchRunStatus } from "@/lib/types";
 
@@ -59,22 +58,25 @@ export default function ResearchListPage() {
   });
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 space-y-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-border pb-5">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">Research</h1>
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
+            Workflow Runs
+          </p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground">Research</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Monitor active market, competitor, customer, and investor research runs.
+            Track live research pipelines, paused approval checkpoints, and completed runs.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <Button variant="outline" size="sm" onClick={refreshRuns} disabled={loading}>
-            <RefreshCw className={`h-4 w-4 mr-1.5 ${loading ? "animate-spin" : ""}`} />
+            <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${loading ? "animate-spin" : ""}`} />
             Refresh
           </Button>
           <Button asChild size="sm">
             <Link href="/new">
-              <Plus className="h-4 w-4 mr-1.5" />
+              <Plus className="h-3.5 w-3.5 mr-1.5" />
               New Research
             </Link>
           </Button>
@@ -121,26 +123,24 @@ export default function ResearchListPage() {
       {loading ? (
         <div className="space-y-3">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="h-20 rounded-lg border border-border bg-muted/40 animate-pulse" />
+            <div key={i} className="h-20 rounded-xl border border-border bg-card animate-pulse" />
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <Card>
-          <CardContent className="py-12 text-center">
-            <FlaskConical className="mx-auto h-7 w-7 text-muted-foreground/60" aria-hidden="true" />
-            <p className="mt-3 text-sm font-medium text-foreground">No matching research runs</p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Start a new research brief to gather live evidence for your venture.
-            </p>
-            <Button asChild size="sm" className="mt-4">
-              <Link href="/new">New Research</Link>
-            </Button>
-          </CardContent>
-        </Card>
+        <div className="rounded-xl border border-border bg-card py-12 px-4 text-center">
+          <FlaskConical className="mx-auto h-7 w-7 text-muted-foreground/60" aria-hidden="true" />
+          <p className="mt-3 text-sm font-medium text-foreground">No matching research runs</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Start a new research brief to gather live evidence for your venture.
+          </p>
+          <Button asChild size="sm" className="mt-4">
+            <Link href="/new">New Research</Link>
+          </Button>
+        </div>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-border bg-card">
+        <div className="overflow-x-auto rounded-xl border border-border bg-card">
           <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-muted/50 text-muted-foreground">
+            <thead className="bg-muted/40 text-muted-foreground">
               <tr className="border-b border-border">
                 <th className="py-3 px-4 font-semibold">Venture</th>
                 <th className="py-3 px-4 font-semibold">Status</th>
@@ -150,8 +150,8 @@ export default function ResearchListPage() {
             </thead>
             <tbody className="divide-y divide-border text-foreground">
               {filtered.map((run) => (
-                <tr key={run.id} className="hover:bg-muted/30 transition-colors">
-                  <td className="py-3 px-4">
+                <tr key={run.id} className="hover:bg-muted/25 transition-colors">
+                  <td className="py-3.5 px-4">
                     <div className="font-semibold text-sm flex flex-wrap items-center gap-2">
                       <span>{run.venture?.name || "Venture Run"}</span>
                       {run.is_demo_fixture && (
@@ -166,13 +166,13 @@ export default function ResearchListPage() {
                         : run.thread_id}
                     </div>
                   </td>
-                  <td className="py-3 px-4">
+                  <td className="py-3.5 px-4">
                     <RunStatusBadge status={run.status} />
                   </td>
-                  <td className="py-3 px-4 text-muted-foreground hidden sm:table-cell">
-                    {new Date(run.updated_at).toLocaleString()}
+                  <td className="py-3.5 px-4 text-muted-foreground hidden sm:table-cell font-mono">
+                    {new Date(run.updated_at).toLocaleDateString()}
                   </td>
-                  <td className="py-3 px-4 text-right whitespace-nowrap">
+                  <td className="py-3.5 px-4 text-right whitespace-nowrap">
                     <div className="inline-flex items-center gap-3">
                       <Link
                         href={`/research/${run.id}`}

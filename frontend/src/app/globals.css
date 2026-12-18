@@ -39,32 +39,32 @@
 }
 
 :root {
-  --background: #f8f7f4;
+  --background: #f8f7f5;
   --foreground: #0f172a;
   --card: #ffffff;
   --card-foreground: #0f172a;
   --popover: #ffffff;
   --popover-foreground: #0f172a;
-  --surface-subtle: #f4f2ed;
+  --surface-subtle: #f2f0ec;
   --primary: #4338ca;
   --primary-foreground: #ffffff;
-  --secondary: #efede7;
+  --secondary: #efede8;
   --secondary-foreground: #1e293b;
   --muted: #f1efe9;
-  --muted-foreground: #475569;
+  --muted-foreground: #526075;
   --accent: #eef2ff;
   --accent-foreground: #312e81;
   --destructive: #be123c;
   --border: #e4e1d8;
   --input: #d6d3c9;
   --ring: #4f46e5;
-  --sidebar: #fcfbf9;
-  --sidebar-foreground: #0f172a;
-  --sidebar-border: #e4e1d8;
+  --sidebar: #fbfaf8;
+  --sidebar-foreground: #1e293b;
+  --sidebar-border: #e6e3da;
   --sidebar-accent: #eef2ff;
   --sidebar-accent-foreground: #312e81;
-  --chart-grid: #e4e1d8;
-  --chart-axis: #475569;
+  --chart-grid: #e6e3da;
+  --chart-axis: #64748b;
   --chart-tooltip-bg: #ffffff;
   --chart-tooltip-border: #e4e1d8;
   --chart-bar-primary: #4338ca;
@@ -72,34 +72,34 @@
 }
 
 .dark {
-  --background: #0d1321;
+  --background: #090d16;
   --foreground: #f1f5f9;
-  --card: #151e30;
+  --card: #0f1523;
   --card-foreground: #f1f5f9;
-  --popover: #151e30;
+  --popover: #111827;
   --popover-foreground: #f1f5f9;
-  --surface-subtle: #1b253b;
+  --surface-subtle: #151d2e;
   --primary: #6366f1;
   --primary-foreground: #ffffff;
-  --secondary: #1e293b;
+  --secondary: #192234;
   --secondary-foreground: #e2e8f0;
-  --muted: #1b2436;
+  --muted: #151d2e;
   --muted-foreground: #94a3b8;
-  --accent: #1e2745;
+  --accent: #1c2541;
   --accent-foreground: #c7d2fe;
   --destructive: #f43f5e;
-  --border: #263147;
-  --input: #334155;
+  --border: #202a3f;
+  --input: #2d3a54;
   --ring: #818cf8;
-  --sidebar: #0a101c;
-  --sidebar-foreground: #e2e8f0;
-  --sidebar-border: #1e293b;
-  --sidebar-accent: #1e2745;
+  --sidebar: #070b13;
+  --sidebar-foreground: #cbd5e1;
+  --sidebar-border: #1b2336;
+  --sidebar-accent: #18213b;
   --sidebar-accent-foreground: #e0e7ff;
-  --chart-grid: #263147;
+  --chart-grid: #202a3f;
   --chart-axis: #94a3b8;
-  --chart-tooltip-bg: #151e30;
-  --chart-tooltip-border: #334155;
+  --chart-tooltip-bg: #0f1523;
+  --chart-tooltip-border: #2d3a54;
   --chart-bar-primary: #818cf8;
 }
 
@@ -111,4 +111,14 @@
   body {
     @apply bg-background text-foreground font-sans antialiased overflow-x-hidden;
   }
+  .font-mono {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.foundr-grid-surface {
+  background-image:
+    linear-gradient(to right, var(--border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+  background-size: 36px 36px;
 }

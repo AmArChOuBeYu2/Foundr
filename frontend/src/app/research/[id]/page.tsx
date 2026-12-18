@@ -6,51 +6,59 @@ import { useEffect, useState } from "react";
 import {
   AlertCircle,
   ArrowRight,
+  Building2,
   CheckCircle2,
+  ChevronDown,
   Clock,
+  Compass,
   FileText,
   FlaskConical,
+  Landmark,
   Loader2,
   ShieldCheck,
+  TrendingUp,
   XCircle,
 } from "lucide-react";
 import { RunStatusBadge } from "@/components/status-badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
 import { foundrApi } from "@/lib/api";
 import type { AgentExecutionStatus, AgentType, ResearchRunStatus } from "@/lib/types";
 
 const RESEARCH_WORKSTREAMS: Array<{
   key: AgentType;
   title: string;
-  description: string;
+  purpose: string;
   runningNote: string;
+  icon: typeof TrendingUp;
 }> = [
   {
     key: "market",
     title: "Market Research",
-    description: "Buyer pain points, market demand signals, and regulatory trends.",
-    runningNote: "Searching public market reports and industry coverage…",
+    purpose: "Buyer pain points, demand drivers & regulatory context.",
+    runningNote: "Querying public market reports and industry coverage…",
+    icon: TrendingUp,
   },
   {
     key: "competitor",
     title: "Competitor Research",
-    description: "Public alternatives, positioning, and documented pricing.",
-    runningNote: "Comparing competitor product pages and public pricing…",
+    purpose: "Public alternatives, positioning & documented pricing.",
+    runningNote: "Comparing public competitor pages and product tiers…",
+    icon: Compass,
   },
   {
     key: "leads",
     title: "Customer Discovery",
-    description: "Publicly listed target organizations scored against your criteria.",
+    purpose: "Public organizations scored transparently against your criteria.",
     runningNote: "Discovering public organizations and scoring alignment…",
+    icon: Building2,
   },
   {
     key: "investor",
     title: "Investor Discovery",
-    description: "Funds and accelerators matched by sector, stage, and region.",
-    runningNote: "Checking public investor theses and regional alignment…",
+    purpose: "Funds and accelerators aligned by sector, stage & geography.",
+    runningNote: "Reviewing public investor theses and regional focus…",
+    icon: Landmark,
   },
 ];
 
@@ -59,9 +67,9 @@ function friendlyStatusLabel(status: AgentExecutionStatus): string {
     case "completed":
       return "Completed";
     case "running":
-      return "In progress";
+      return "Running";
     case "failed":
-      return "Needs attention";
+      return "Failed";
     default:
       return "Waiting";
   }
@@ -123,12 +131,12 @@ export default function ResearchWorkspacePage() {
 
   if (!run) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 space-y-4">
+      <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 space-y-4">
         <div className="h-8 w-56 rounded bg-muted animate-pulse" />
-        <div className="h-32 rounded-lg border border-border bg-muted/40 animate-pulse" />
+        <div className="h-28 rounded-xl border border-border bg-card animate-pulse" />
         <div className="grid gap-4 sm:grid-cols-2">
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="h-32 rounded-lg border border-border bg-muted/40 animate-pulse" />
+            <div key={i} className="h-36 rounded-xl border border-border bg-card animate-pulse" />
           ))}
         </div>
       </div>
@@ -141,52 +149,58 @@ export default function ResearchWorkspacePage() {
   const failedCount = RESEARCH_WORKSTREAMS.filter(
     (w) => run.agents[w.key]?.status === "failed",
   ).length;
+  const runningCount = RESEARCH_WORKSTREAMS.filter(
+    (w) => run.agents[w.key]?.status === "running",
+  ).length;
 
-  const stageIndex =
+  const currentStage =
     run.status === "completed"
-      ? 4
+      ? 3
       : run.status === "synthesizing"
-        ? 3
-        : run.status === "awaiting_human_review" || run.status === "rejected"
-          ? 2
-          : run.status === "running" && completedCount === 4
-            ? 1
-            : 0;
+        ? 2
+        : run.status === "awaiting_human_review"
+          ? 1
+          : 0;
 
-  const progressValue =
-    run.status === "completed"
-      ? 100
-      : run.status === "synthesizing"
-        ? 92
-        : run.status === "awaiting_human_review" || run.status === "rejected"
-          ? 75
-          : run.status === "failed"
-            ? Math.round((completedCount / 4) * 75)
-            : Math.max(12, Math.round((completedCount / 4) * 70));
-
-  const stages = [
-    "1. Gathering Research",
-    "2. Checking Sources",
-    "3. Founder Review",
-    "4. Strategy Report",
+  const pipelineMilestones = [
+    { label: "01. Parallel Evidence", done: completedCount === 4 && run.status !== "failed" },
+    {
+      label: "02. Founder Review Gate",
+      done: run.status === "synthesizing" || run.status === "completed",
+      active: run.status === "awaiting_human_review",
+    },
+    {
+      label: "03. Strategy Synthesis",
+      done: run.status === "completed",
+      active: run.status === "synthesizing",
+    },
+    {
+      label: "04. Approved Report",
+      done: run.status === "completed" && Boolean(run.report_id),
+      active: false,
+    },
   ];
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 space-y-6">
+    <div className="mx-auto max-w-5xl px-4 py-7 sm:px-6 space-y-6">
       {run.is_demo_fixture && (
         <Alert className="border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-800/70 dark:bg-amber-950/30 dark:text-amber-200">
           <FlaskConical className="h-4 w-4 text-amber-700 dark:text-amber-400" />
           <AlertTitle>Static Sample Preview — Not Live Research</AlertTitle>
           <AlertDescription className="text-xs">
-            This preview run uses static sample evidence so you can test the review workflow without
-            external API calls.
+            This run uses labeled static sample evidence to demonstrate the pipeline and human
+            review gate without live external API calls.
           </AlertDescription>
         </Alert>
       )}
 
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      {/* Workspace Header */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between border-b border-border pb-5">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
+            Research Pipeline
+          </p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground">
             {run.venture?.name || "Research Workspace"}
           </h1>
           {run.venture && (
@@ -199,51 +213,80 @@ export default function ResearchWorkspacePage() {
         <RunStatusBadge status={run.status} />
       </div>
 
-      {/* Overall workflow progress */}
-      <Card>
-        <CardHeader className="pb-3 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-            <span>
-              Research workstreams finished:{" "}
-              <strong className="font-mono text-foreground">{completedCount}/4</strong>
-              {failedCount > 0 ? ` (${failedCount} need attention)` : ""}
-            </span>
-            <span className="font-mono">{progressValue}%</span>
-          </div>
-          <Progress value={progressValue} className="h-2" />
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 pt-1">
-            {stages.map((label, idx) => {
-              const done = stageIndex > idx || (run.status === "completed" && idx === 3);
-              const active =
-                stageIndex === idx && run.status !== "failed" && run.status !== "rejected";
-              return (
-                <div
-                  key={label}
-                  className={`rounded-md border px-2.5 py-1.5 text-[11px] font-medium ${
-                    done
-                      ? "border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800/70 dark:bg-emerald-950/40 dark:text-emerald-300"
-                      : active
-                        ? "border-primary/40 bg-accent text-accent-foreground"
-                        : "border-border bg-muted/40 text-muted-foreground"
-                  }`}
-                >
-                  {label}
-                </div>
-              );
-            })}
-          </div>
-        </CardHeader>
-        <CardContent className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
+      {/* Genuine Track-Based Progress Panel (No Fabricated Percentages) */}
+      <section className="rounded-xl border border-border bg-card p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="text-muted-foreground">
+            Completed pipelines:{" "}
+            <strong className="font-mono text-foreground">{completedCount} / 4</strong>
+            {runningCount > 0 ? ` · ${runningCount} running` : ""}
+            {failedCount > 0 ? ` · ${failedCount} failed` : ""}
+          </span>
+          <span className="font-mono text-[11px] text-muted-foreground">
+            Revisions: {run.revision_count}
+          </span>
+        </div>
+
+        {/* 4 Discrete Track Segments Driven Exclusively by Agent Statuses */}
+        <div
+          className="grid grid-cols-4 gap-2"
+          role="group"
+          aria-label="Agent pipeline track completion"
+        >
+          {RESEARCH_WORKSTREAMS.map((w) => {
+            const st = run.agents[w.key]?.status;
+            return (
+              <div
+                key={w.key}
+                title={`${w.title}: ${friendlyStatusLabel(st || "pending")}`}
+                className={`h-2 rounded-full transition-colors ${
+                  st === "completed"
+                    ? "bg-emerald-500"
+                    : st === "running"
+                      ? "bg-primary animate-pulse"
+                      : st === "failed"
+                        ? "bg-rose-500"
+                        : "bg-muted"
+                }`}
+              />
+            );
+          })}
+        </div>
+
+        {/* 4 Workflow Stage Milestones */}
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 pt-1">
+          {pipelineMilestones.map((m, idx) => {
+            const isHighlighted = m.active || (idx === currentStage && run.status !== "failed" && run.status !== "rejected");
+            return (
+              <div
+                key={m.label}
+                className={`rounded-md border px-3 py-2 text-[11px] font-medium ${
+                  m.done
+                    ? "border-emerald-300/80 bg-emerald-50/80 text-emerald-900 dark:border-emerald-800/70 dark:bg-emerald-950/35 dark:text-emerald-300"
+                    : isHighlighted
+                      ? "border-primary/40 bg-accent text-accent-foreground"
+                      : "border-border bg-muted/30 text-muted-foreground"
+                }`}
+              >
+                {m.label}
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 text-xs text-muted-foreground">
           <span>
             {run.status === "awaiting_human_review"
-              ? "All 4 research areas are complete and waiting for your review."
+              ? "All four research agents completed and paused at the mandatory founder review gate."
               : run.status === "completed"
-                ? "Your approved strategy report is ready."
+                ? "Founder review completed and approved strategy report is ready."
                 : run.status === "rejected"
-                  ? "This research run was stopped at founder review."
+                  ? "This research run was rejected at founder review. No report was generated."
                   : run.status === "failed"
-                    ? "One or more research activities encountered an error."
-                    : "Gathering live web evidence across four parallel workstreams…"}
+                    ? "One or more research pipelines encountered an error."
+                    : run.status === "synthesizing"
+                      ? "Combining founder-approved findings into your final strategy report…"
+                      : "Polling live agent execution across four parallel workstreams…"}
           </span>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -251,7 +294,7 @@ export default function ResearchWorkspacePage() {
               <Button asChild size="sm">
                 <Link href={`/research/${run.id}/review`}>
                   <ShieldCheck className="h-4 w-4 mr-1.5" />
-                  Review Findings & Decide
+                  Review Findings &amp; Decide
                   <ArrowRight className="h-4 w-4 ml-1.5" />
                 </Link>
               </Button>
@@ -275,19 +318,19 @@ export default function ResearchWorkspacePage() {
 
             {run.status === "failed" && (
               <Button asChild variant="outline" size="sm">
-                <Link href={`/new?projectId=${run.project_id}`}>Edit Brief & Retry</Link>
+                <Link href={`/new?projectId=${run.project_id}`}>Edit Brief &amp; Retry</Link>
               </Button>
             )}
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
       {run.status === "failed" && (
         <Alert variant="destructive">
           <AlertCircle className="h-4 w-4" />
           <AlertTitle>Research Needs Attention</AlertTitle>
           <AlertDescription className="text-xs">
-            {run.error_message || "One or more research workstreams failed to complete."}
+            {run.error_message || "One or more research pipelines failed to complete."}
           </AlertDescription>
         </Alert>
       )}
@@ -297,26 +340,43 @@ export default function ResearchWorkspacePage() {
           <XCircle className="h-4 w-4 text-muted-foreground" />
           <AlertTitle>Research Run Rejected by Founder</AlertTitle>
           <AlertDescription className="text-xs text-muted-foreground">
-            Per FOUNDR governance rules, no final strategy report was generated from this run.
+            Per FOUNDR governance policy, rejecting a checkpoint stops workflow execution without
+            synthesizing a final report.
           </AlertDescription>
         </Alert>
       )}
 
-      {/* Understandable research activity cards */}
+      {/* 4 Analytical Agent Pipeline Cards with Expandable Details */}
       <div className="grid gap-4 sm:grid-cols-2">
         {RESEARCH_WORKSTREAMS.map((stream) => {
           const agent = run.agents[stream.key];
           if (!agent) return null;
+          const Icon = stream.icon;
+
           return (
-            <Card key={stream.key}>
-              <CardHeader className="pb-2">
-                <div className="flex items-center justify-between gap-2">
-                  <CardTitle className="text-base">{stream.title}</CardTitle>
-                  <div className="flex items-center gap-1.5 text-xs font-medium">
+            <section
+              key={stream.key}
+              className="rounded-xl border border-border bg-card p-5 flex flex-col justify-between gap-4"
+            >
+              <div className="space-y-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-start gap-2.5 min-w-0">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border bg-muted/40 text-primary">
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0">
+                      <h2 className="text-sm font-semibold text-foreground">{stream.title}</h2>
+                      <p className="text-xs text-muted-foreground leading-snug mt-0.5">
+                        {stream.purpose}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 text-xs font-medium shrink-0">
                     {agent.status === "completed" ? (
                       <>
                         <CheckCircle2
-                          className="h-4 w-4 text-emerald-600 dark:text-emerald-400"
+                          className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"
                           aria-hidden="true"
                         />
                         <span className="text-emerald-700 dark:text-emerald-400">
@@ -326,7 +386,7 @@ export default function ResearchWorkspacePage() {
                     ) : agent.status === "running" ? (
                       <>
                         <Loader2
-                          className="h-4 w-4 animate-spin text-primary"
+                          className="h-3.5 w-3.5 animate-spin text-primary"
                           aria-hidden="true"
                         />
                         <span className="text-primary">{friendlyStatusLabel(agent.status)}</span>
@@ -334,7 +394,7 @@ export default function ResearchWorkspacePage() {
                     ) : agent.status === "failed" ? (
                       <>
                         <XCircle
-                          className="h-4 w-4 text-rose-600 dark:text-rose-400"
+                          className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400"
                           aria-hidden="true"
                         />
                         <span className="text-rose-700 dark:text-rose-400">
@@ -343,7 +403,7 @@ export default function ResearchWorkspacePage() {
                       </>
                     ) : (
                       <>
-                        <Clock className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                        <Clock className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
                         <span className="text-muted-foreground">
                           {friendlyStatusLabel(agent.status)}
                         </span>
@@ -351,70 +411,78 @@ export default function ResearchWorkspacePage() {
                     )}
                   </div>
                 </div>
-                <CardDescription className="text-xs">{stream.description}</CardDescription>
-              </CardHeader>
-              <CardContent className="text-xs space-y-2">
+
                 {agent.status === "completed" ? (
-                  <div className="grid grid-cols-3 gap-2 rounded-md border border-border bg-muted/40 p-2.5 font-mono">
-                    <div>
+                  <div className="grid grid-cols-3 divide-x divide-border rounded-md border border-border bg-muted/30 font-mono text-xs">
+                    <div className="px-3 py-2">
                       <div className="text-[10px] text-muted-foreground">FINDINGS</div>
-                      <div className="text-sm font-semibold text-foreground">
+                      <div className="mt-0.5 text-sm font-semibold text-foreground">
                         {agent.findings_count}
                       </div>
                     </div>
-                    <div>
+                    <div className="px-3 py-2">
                       <div className="text-[10px] text-emerald-700 dark:text-emerald-400">
                         VERIFIED
                       </div>
-                      <div className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+                      <div className="mt-0.5 text-sm font-semibold text-emerald-700 dark:text-emerald-400">
                         {agent.verified_count}
                       </div>
                     </div>
-                    <div>
+                    <div className="px-3 py-2">
                       <div className="text-[10px] text-rose-700 dark:text-rose-400">
                         UNVERIFIED
                       </div>
-                      <div className="text-sm font-semibold text-rose-700 dark:text-rose-400">
+                      <div className="mt-0.5 text-sm font-semibold text-rose-700 dark:text-rose-400">
                         {agent.unverified_count}
                       </div>
                     </div>
                   </div>
                 ) : agent.error_message ? (
-                  <p className="rounded border border-rose-200 bg-rose-50 p-2 text-rose-900 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-300">
+                  <div className="rounded-md border border-rose-200 bg-rose-50/70 p-2.5 text-xs text-rose-900 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-300">
                     {agent.error_message}
-                  </p>
+                  </div>
                 ) : (
-                  <p className="text-muted-foreground">
-                    {agent.status === "running" ? stream.runningNote : "Waiting to start…"}
+                  <p className="text-xs text-muted-foreground rounded-md border border-dashed border-border px-3 py-2">
+                    {agent.status === "running"
+                      ? stream.runningNote
+                      : "Queued to execute with parallel workstreams…"}
                   </p>
                 )}
-              </CardContent>
-            </Card>
+              </div>
+
+              {/* Expandable Agent Execution Details */}
+              <details className="group border-t border-border pt-2.5 text-xs text-muted-foreground">
+                <summary className="flex cursor-pointer items-center justify-between font-medium hover:text-foreground select-none list-none">
+                  <span>Execution details</span>
+                  <ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180" />
+                </summary>
+                <div className="mt-2 grid grid-cols-2 gap-2 font-mono text-[11px] rounded-md bg-muted/40 p-2.5">
+                  <div>Status: {agent.status}</div>
+                  <div>
+                    Duration: {agent.duration_ms > 0 ? `${agent.duration_ms} ms` : "Pending"}
+                  </div>
+                  <div className="col-span-2 truncate">
+                    Updated: {new Date(agent.updated_at).toLocaleString()}
+                  </div>
+                </div>
+              </details>
+            </section>
           );
         })}
       </div>
 
-      {/* Optional technical execution details */}
-      <details className="rounded-lg border border-border bg-card px-4 py-3 text-xs text-muted-foreground">
+      {/* Run Checkpoint Technical Details */}
+      <details className="rounded-xl border border-border bg-card px-5 py-3.5 text-xs text-muted-foreground">
         <summary className="cursor-pointer font-semibold text-foreground select-none">
-          Technical details
+          LangGraph checkpoint &amp; provider diagnostics
         </summary>
-        <div className="mt-3 grid gap-2 sm:grid-cols-2 font-mono text-[11px]">
+        <div className="mt-3 grid gap-2 sm:grid-cols-2 font-mono text-[11px] border-t border-border pt-3">
           <div>Thread ID: {run.thread_id}</div>
           <div>
             Model: {run.provider || "—"} / {run.model || "—"}
           </div>
           <div>Revision Count: {run.revision_count}</div>
           <div>Error Code: {run.error_code || "None"}</div>
-          {RESEARCH_WORKSTREAMS.map((w) => {
-            const ag = run.agents[w.key];
-            return ag ? (
-              <div key={w.key}>
-                {ag.label}: {ag.status}
-                {ag.duration_ms > 0 ? ` (${ag.duration_ms}ms)` : ""}
-              </div>
-            ) : null;
-          })}
         </div>
       </details>
     </div>

@@ -11,10 +11,10 @@ import {
   FlaskConical,
   Loader2,
   ShieldAlert,
+  WifiOff,
 } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -28,10 +28,10 @@ import { ApiClientError, foundrApi } from "@/lib/api";
 import type { BusinessStage, HealthResponse } from "@/lib/types";
 
 const STEPS = [
-  { id: 1, title: "Venture basics", subtitle: "Name, sector, and product idea" },
-  { id: 2, title: "Target market", subtitle: "Geography, customers, and stage" },
-  { id: 3, title: "Research preferences", subtitle: "Budget and optional qualification rules" },
-  { id: 4, title: "Review & launch", subtitle: "Confirm details and start research" },
+  { id: 1, title: "Venture basics", subtitle: "Name, sector, and product value proposition" },
+  { id: 2, title: "Target market", subtitle: "Geography, customer profile, and company stage" },
+  { id: 3, title: "Research scope", subtitle: "Validation budget and qualification criteria" },
+  { id: 4, title: "Review & launch", subtitle: "Inspect your research brief before starting" },
 ] as const;
 
 const STAGE_LABELS: Record<BusinessStage, string> = {
@@ -66,6 +66,7 @@ function NewVentureWizard() {
   const [showAdvanced, setShowAdvanced] = useState(false);
 
   const [health, setHealth] = useState<HealthResponse | null>(null);
+  const [healthUnavailable, setHealthUnavailable] = useState(false);
   const [loadedProjectName, setLoadedProjectName] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [industry, setIndustry] = useState("");
@@ -81,10 +82,20 @@ function NewVentureWizard() {
   const [error, setError] = useState<{ code: string; message: string } | null>(null);
 
   useEffect(() => {
+    let active = true;
     foundrApi
       .getHealth()
-      .then(setHealth)
-      .catch(() => null);
+      .then((data) => {
+        if (!active) return;
+        setHealth(data);
+        setHealthUnavailable(false);
+      })
+      .catch(() => {
+        if (active) setHealthUnavailable(true);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -130,7 +141,7 @@ function NewVentureWizard() {
       if (name.trim().length < 2) return "Enter a venture name (at least 2 characters).";
       if (industry.trim().length < 2) return "Enter an industry or sector (at least 2 characters).";
       if (idea.trim().length < 10)
-        return "Describe your business idea in at least 10 characters so the research is specific.";
+        return "Describe your business idea in at least 10 characters so search agents can target real evidence.";
     }
     if (targetStep === 2) {
       if (geography.trim().length < 2)
@@ -227,13 +238,18 @@ function NewVentureWizard() {
     .slice(0, 6);
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <div className="mx-auto max-w-3xl px-4 py-7 sm:px-6 space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border pb-5">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">Start New Research</h1>
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
+            New Research Brief
+          </p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground">
+            Configure Venture Investigation
+          </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Answer a few plain-language questions about your venture. You will review all evidence
-            before any final report is created.
+            Specify your venture scope once. All evidence pauses for founder review before final
+            report synthesis.
           </p>
         </div>
         <Button type="button" variant="outline" size="sm" onClick={fillExampleVenture}>
@@ -241,38 +257,53 @@ function NewVentureWizard() {
         </Button>
       </div>
 
-      {/* Step progress indicator */}
-      <nav aria-label="Setup steps" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {STEPS.map((s) => {
-          const isCurrent = step === s.id;
-          const isDone = step > s.id;
-          return (
-            <button
-              key={s.id}
-              type="button"
-              onClick={() => {
-                if (s.id < step) {
-                  setError(null);
-                  setStep(s.id);
-                }
-              }}
-              disabled={s.id > step}
-              className={`rounded-lg border px-3 py-2.5 text-left transition-colors ${
-                isCurrent
-                  ? "border-primary bg-accent text-accent-foreground"
-                  : isDone
-                    ? "border-border bg-card text-foreground hover:bg-muted/50 cursor-pointer"
-                    : "border-border bg-muted/30 text-muted-foreground cursor-not-allowed opacity-70"
-              }`}
-            >
-              <div className="flex items-center justify-between text-[11px] font-mono">
-                <span>Step {s.id}</span>
-                {isDone && <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />}
-              </div>
-              <div className="mt-0.5 text-xs font-semibold truncate">{s.title}</div>
-            </button>
-          );
-        })}
+      {/* Connected Step Rail */}
+      <nav aria-label="Setup steps" className="rounded-xl border border-border bg-card overflow-hidden">
+        <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-border">
+          {STEPS.map((s) => {
+            const isCurrent = step === s.id;
+            const isDone = step > s.id;
+            return (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => {
+                  if (s.id < step) {
+                    setError(null);
+                    setStep(s.id);
+                  }
+                }}
+                disabled={s.id > step}
+                className={`relative px-3.5 py-3 text-left transition-colors ${
+                  isCurrent
+                    ? "bg-accent/65 text-foreground"
+                    : isDone
+                      ? "bg-card text-foreground hover:bg-muted/40 cursor-pointer"
+                      : "bg-muted/25 text-muted-foreground cursor-not-allowed"
+                }`}
+              >
+                {isCurrent && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 bottom-0 h-0.5 bg-primary"
+                  />
+                )}
+                <div className="flex items-center justify-between text-[11px] font-mono">
+                  <span className={isCurrent ? "text-primary font-semibold" : "text-muted-foreground"}>
+                    0{s.id}
+                  </span>
+                  {isDone && (
+                    <Check
+                      className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"
+                      aria-hidden="true"
+                    />
+                  )}
+                </div>
+                <div className="mt-1 text-xs font-semibold truncate">{s.title}</div>
+              </button>
+            );
+          })}
+        </div>
       </nav>
 
       {loadedProjectName && (
@@ -281,7 +312,18 @@ function NewVentureWizard() {
             Pre-filled from saved venture: {loadedProjectName}
           </AlertTitle>
           <AlertDescription className="text-xs">
-            Update any field across the steps below, or jump forward to launch a fresh run.
+            Adjust any parameters below or proceed to Step 4 to launch a fresh research run.
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {healthUnavailable && (
+        <Alert variant="destructive">
+          <WifiOff className="h-4 w-4" />
+          <AlertTitle>Backend API Unavailable</AlertTitle>
+          <AlertDescription className="text-xs">
+            Cannot reach <code className="font-mono">{foundrApi.baseUrl}</code>. Ensure the FastAPI
+            server is running before launching research.
           </AlertDescription>
         </Alert>
       )}
@@ -293,8 +335,8 @@ function NewVentureWizard() {
           <AlertDescription className="text-xs leading-relaxed">
             Live research requires <code className="font-mono">GEMINI_API_KEY</code> (or an
             open-weight provider) and <code className="font-mono">TAVILY_API_KEY</code> in{" "}
-            <code className="font-mono">backend/.env</code>. You can still preview the review flow
-            using the Static Sample option in Advanced preferences on Step 3 or Step 4.
+            <code className="font-mono">backend/.env</code>. You can still preview the end-to-end
+            workflow using <strong>Preview with Static Sample</strong> on Step 4.
           </AlertDescription>
         </Alert>
       )}
@@ -307,14 +349,19 @@ function NewVentureWizard() {
         </Alert>
       )}
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">
-            Step {step} of 4: {STEPS[step - 1].title}
-          </CardTitle>
-          <CardDescription className="text-xs">{STEPS[step - 1].subtitle}</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-5">
+      {/* Main Step Surface */}
+      <section className="rounded-xl border border-border bg-card overflow-hidden">
+        <div className="border-b border-border px-6 py-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-base font-semibold text-foreground">
+              Step {step} of 4 — {STEPS[step - 1].title}
+            </h2>
+            <span className="font-mono text-[11px] text-muted-foreground">{step}/4</span>
+          </div>
+          <p className="mt-0.5 text-xs text-muted-foreground">{STEPS[step - 1].subtitle}</p>
+        </div>
+
+        <div className="p-6 space-y-5">
           {step === 1 && (
             <>
               <div className="grid gap-4 sm:grid-cols-2">
@@ -330,9 +377,10 @@ function NewVentureWizard() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="e.g., AuditFlow"
+                    className="bg-background"
                   />
                   <p className="text-[11px] text-muted-foreground">
-                    Working title for your product or startup.
+                    Working name for your product or startup.
                   </p>
                 </div>
 
@@ -351,9 +399,10 @@ function NewVentureWizard() {
                     value={industry}
                     onChange={(e) => setIndustry(e.target.value)}
                     placeholder="e.g., B2B Compliance SaaS"
+                    className="bg-background"
                   />
                   <p className="text-[11px] text-muted-foreground">
-                    Helps focus market and competitor searches.
+                    Guides market trend queries and competitor discovery.
                   </p>
                 </div>
               </div>
@@ -361,7 +410,7 @@ function NewVentureWizard() {
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
                   <label htmlFor="venture-idea" className="text-xs font-semibold text-foreground">
-                    What problem are you solving and how? <span className="text-rose-600">*</span>
+                    Problem statement &amp; product approach <span className="text-rose-600">*</span>
                   </label>
                   <span className="font-mono text-[11px] text-muted-foreground">
                     {idea.trim().length} / 2000
@@ -375,8 +424,12 @@ function NewVentureWizard() {
                   rows={4}
                   value={idea}
                   onChange={(e) => setIdea(e.target.value)}
-                  placeholder="Describe the customer pain point, what your product does, and who uses it."
+                  placeholder="Describe the customer pain point, what your product automates or solves, and why buyers switch."
+                  className="bg-background"
                 />
+                <p className="text-[11px] text-muted-foreground">
+                  Clear specifics prevent generic AI search queries and surface closer competitors.
+                </p>
               </div>
             </>
           )}
@@ -396,9 +449,10 @@ function NewVentureWizard() {
                     value={geography}
                     onChange={(e) => setGeography(e.target.value)}
                     placeholder="e.g., France & Germany, UK, US"
+                    className="bg-background"
                   />
                   <p className="text-[11px] text-muted-foreground">
-                    Country or region where you plan to launch first.
+                    Initial country or region for customers and investors.
                   </p>
                 </div>
 
@@ -410,7 +464,7 @@ function NewVentureWizard() {
                     value={businessStage}
                     onValueChange={(val) => setBusinessStage(val as BusinessStage)}
                   >
-                    <SelectTrigger id="venture-stage">
+                    <SelectTrigger id="venture-stage" className="bg-background">
                       <SelectValue placeholder="Select stage" />
                     </SelectTrigger>
                     <SelectContent>
@@ -422,7 +476,7 @@ function NewVentureWizard() {
                     </SelectContent>
                   </Select>
                   <p className="text-[11px] text-muted-foreground">
-                    Used to match relevant investor stages and GTM scope.
+                    Calibrates investor thesis alignment and roadmap cadence.
                   </p>
                 </div>
               </div>
@@ -442,10 +496,11 @@ function NewVentureWizard() {
                   value={targetCustomers}
                   onChange={(e) => setTargetCustomers(e.target.value)}
                   placeholder="e.g., Mid-market logistics operators and procurement teams"
+                  className="bg-background"
                 />
                 <p className="text-[11px] text-muted-foreground">
-                  Be specific about company size or industry so customer discovery surfaces
-                  relevant organizations.
+                  Specify segment size, vertical, or operational profile so Customer Discovery finds
+                  real organizations.
                 </p>
               </div>
             </>
@@ -455,7 +510,7 @@ function NewVentureWizard() {
             <>
               <div className="space-y-1.5">
                 <label htmlFor="venture-budget" className="text-xs font-semibold text-foreground">
-                  Available validation / launch budget <span className="text-rose-600">*</span>
+                  Validation &amp; launch budget <span className="text-rose-600">*</span>
                 </label>
                 <Input
                   id="venture-budget"
@@ -465,20 +520,21 @@ function NewVentureWizard() {
                   value={budget}
                   onChange={(e) => setBudget(e.target.value)}
                   placeholder="e.g., Bootstrapped / $5,000"
+                  className="bg-background"
                 />
                 <p className="text-[11px] text-muted-foreground">
-                  Keeps validation experiments and your 30-day roadmap realistic for your resources.
+                  Keeps validation experiments and your 30-day execution plan realistic.
                 </p>
               </div>
 
-              <div className="rounded-lg border border-border bg-muted/30">
+              <div className="rounded-lg border border-border bg-muted/25">
                 <button
                   type="button"
                   onClick={() => setShowAdvanced((prev) => !prev)}
                   aria-expanded={showAdvanced}
-                  className="flex w-full items-center justify-between px-4 py-3 text-xs font-semibold text-foreground hover:bg-muted/50 transition-colors rounded-lg"
+                  className="flex w-full items-center justify-between px-4 py-3 text-xs font-semibold text-foreground hover:bg-muted/40 transition-colors rounded-lg"
                 >
-                  <span>Advanced settings (customer scoring rules)</span>
+                  <span>Advanced settings (customer scoring criteria)</span>
                   <ChevronDown
                     className={`h-4 w-4 text-muted-foreground transition-transform ${
                       showAdvanced ? "rotate-180" : ""
@@ -491,16 +547,18 @@ function NewVentureWizard() {
                       htmlFor="venture-criteria"
                       className="text-xs font-semibold text-foreground block"
                     >
-                      Customer qualification criteria (one per line, max 6)
+                      Qualification criteria (one per line, up to 6)
                     </label>
                     <Textarea
                       id="venture-criteria"
                       rows={4}
                       value={criteriaText}
                       onChange={(e) => setCriteriaText(e.target.value)}
+                      className="bg-background text-xs"
                     />
                     <p className="text-[11px] text-muted-foreground">
-                      Each criterion is scored 0–25 transparently for every discovered organization.
+                      Customer Discovery scores every candidate organization cleanly against these
+                      rules.
                     </p>
                   </div>
                 )}
@@ -510,8 +568,8 @@ function NewVentureWizard() {
 
           {step === 4 && (
             <div className="space-y-4">
-              <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-3 text-xs">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2.5">
+              <div className="rounded-lg border border-border bg-muted/20 overflow-hidden text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/40 px-4 py-3">
                   <div>
                     <div className="text-sm font-semibold text-foreground">{name}</div>
                     <div className="text-muted-foreground">
@@ -519,52 +577,86 @@ function NewVentureWizard() {
                     </div>
                   </div>
                   <Button type="button" variant="ghost" size="sm" onClick={() => setStep(1)}>
-                    Edit basics
+                    Edit brief
                   </Button>
                 </div>
 
-                <div>
-                  <div className="font-semibold text-foreground">Business idea</div>
-                  <p className="mt-1 text-muted-foreground leading-relaxed">{idea}</p>
-                </div>
+                <div className="divide-y divide-border">
+                  <div className="px-4 py-3">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      Problem &amp; Approach
+                    </div>
+                    <p className="mt-1 text-foreground leading-relaxed">{idea}</p>
+                  </div>
 
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div>
-                    <div className="font-semibold text-foreground">Target customers</div>
-                    <p className="mt-0.5 text-muted-foreground">{targetCustomers}</p>
-                  </div>
-                  <div>
-                    <div className="font-semibold text-foreground">Budget</div>
-                    <p className="mt-0.5 text-muted-foreground">{budget}</p>
-                  </div>
-                </div>
+                  <div className="grid sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-border">
+                    <div className="px-4 py-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                          Target Customers
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setStep(2)}
+                          className="text-[11px] font-medium text-primary hover:underline"
+                        >
+                          Edit
+                        </button>
+                      </div>
+                      <p className="mt-1 text-foreground">{targetCustomers}</p>
+                    </div>
 
-                <div>
-                  <div className="font-semibold text-foreground">
-                    Customer scoring criteria ({criteriaList.length})
+                    <div className="px-4 py-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                          Budget
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setStep(3)}
+                          className="text-[11px] font-medium text-primary hover:underline"
+                        >
+                          Edit
+                        </button>
+                      </div>
+                      <p className="mt-1 text-foreground">{budget}</p>
+                    </div>
                   </div>
-                  <ul className="mt-1 list-disc pl-4 text-muted-foreground space-y-0.5">
-                    {criteriaList.map((crit, idx) => (
-                      <li key={idx}>{crit}</li>
-                    ))}
-                  </ul>
+
+                  <div className="px-4 py-3">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      Customer Scoring Criteria ({criteriaList.length})
+                    </div>
+                    <ul className="mt-1.5 list-disc pl-4 text-foreground/90 space-y-0.5">
+                      {criteriaList.map((crit, idx) => (
+                        <li key={idx}>{crit}</li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
               </div>
 
-              <div className="rounded-md border border-primary/25 bg-accent/50 p-3 text-xs text-accent-foreground">
-                <strong>What happens next:</strong> FOUNDR runs four parallel research workstreams
-                (Market, Competitors, Customers, and Investors) and pauses automatically so you can
-                review and edit the evidence before generating your final report.
+              <div className="rounded-md border border-primary/25 bg-accent/45 px-4 py-3 text-xs text-foreground">
+                <strong className="font-semibold">Execution plan:</strong> Four parallel agents will
+                query public sources, validate citations, and pause automatically at the{" "}
+                <strong className="font-semibold">Founder Review Gate</strong> before any report is
+                synthesized.
               </div>
             </div>
           )}
 
-          {/* Navigation Footer */}
+          {/* Step Navigation Footer */}
           <div className="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               {step > 1 ? (
-                <Button type="button" variant="outline" size="sm" onClick={handleBack} disabled={submitting}>
-                  <ArrowLeft className="h-4 w-4 mr-1.5" />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleBack}
+                  disabled={submitting}
+                >
+                  <ArrowLeft className="h-3.5 w-3.5 mr-1.5" />
                   Back
                 </Button>
               ) : (
@@ -612,8 +704,8 @@ function NewVentureWizard() {
               )}
             </div>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
     </div>
   );
 }

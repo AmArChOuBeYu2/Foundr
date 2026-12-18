@@ -1,47 +1,97 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTheme } from "next-themes";
-import { Cpu, Monitor, Moon, ShieldCheck, Sun } from "lucide-react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  Cpu,
+  Loader2,
+  Monitor,
+  Moon,
+  RefreshCw,
+  ShieldCheck,
+  Sun,
+  WifiOff,
+} from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { foundrApi } from "@/lib/api";
+import { ApiClientError, foundrApi } from "@/lib/api";
 import type { HealthResponse } from "@/lib/types";
+
+type ConnectionState =
+  | { kind: "loading" }
+  | { kind: "connected"; data: HealthResponse }
+  | { kind: "unavailable"; message: string }
+  | { kind: "error"; message: string };
 
 export default function SettingsPage() {
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
-  const [health, setHealth] = useState<HealthResponse | null>(null);
+  const [connection, setConnection] = useState<ConnectionState>({ kind: "loading" });
 
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setMounted(true));
-    foundrApi
-      .getHealth()
-      .then(setHealth)
-      .catch(() => null);
-    return () => cancelAnimationFrame(id);
+  const checkConnection = useCallback(async () => {
+    setConnection({ kind: "loading" });
+    try {
+      const data = await foundrApi.getHealth();
+      if (data && data.status === "ok") {
+        setConnection({ kind: "connected", data });
+      } else {
+        setConnection({
+          kind: "error",
+          message: "Backend health check returned an unexpected status payload.",
+        });
+      }
+    } catch (err) {
+      if (err instanceof ApiClientError && err.code === "NETWORK_UNAVAILABLE") {
+        setConnection({ kind: "unavailable", message: err.message });
+      } else {
+        setConnection({
+          kind: "error",
+          message: err instanceof Error ? err.message : "Failed to query backend /health endpoint.",
+        });
+      }
+    }
   }, []);
 
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      setMounted(true);
+      void checkConnection();
+    });
+    return () => cancelAnimationFrame(id);
+  }, [checkConnection]);
+
+  const healthData = connection.kind === "connected" ? connection.data : null;
+  const llmReady = Boolean(
+    healthData &&
+      ((healthData.llm_provider === "gemini" && healthData.gemini_configured) ||
+        healthData.llm_provider === "open_weight"),
+  );
+
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">Settings & Transparency</h1>
+    <div className="mx-auto max-w-4xl px-4 py-7 sm:px-6 space-y-6">
+      <div className="border-b border-border pb-5">
+        <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
+          Workspace Configuration
+        </p>
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground">Settings</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Manage appearance preferences, inspect live backend integration health, and review AI
-          methodology disclosures.
+          Configure appearance, inspect verified runtime connectivity, and review AI methodology
+          disclosures.
         </p>
       </div>
 
-      {/* Appearance */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Appearance</CardTitle>
-          <CardDescription className="text-xs">
-            Choose light mode, dark mode, or match your operating system preference.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-wrap gap-2">
+      {/* 1. Appearance */}
+      <section className="rounded-xl border border-border bg-card overflow-hidden">
+        <div className="border-b border-border px-5 py-4">
+          <h2 className="text-sm font-semibold text-foreground">Appearance</h2>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            Choose Light mode, Dark mode, or match your system preference.
+          </p>
+        </div>
+        <div className="p-5 flex flex-wrap gap-2">
           {[
             { key: "light", label: "Light", icon: Sun },
             { key: "dark", label: "Dark", icon: Moon },
@@ -63,69 +113,146 @@ export default function SettingsPage() {
               </Button>
             );
           })}
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
-      {/* Live Backend & Model Status */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base flex items-center gap-2">
-            <Cpu className="h-4 w-4 text-primary" aria-hidden="true" />
-            Runtime Integrations
-          </CardTitle>
-          <CardDescription className="text-xs">
-            Non-secret readiness reported live by <code className="font-mono">/health</code>
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="grid gap-3 sm:grid-cols-2 text-xs">
-          <div className="rounded-md border border-border bg-muted/40 p-3">
-            <div className="text-muted-foreground">AI Reasoning Model</div>
-            <div className="mt-1 font-mono font-semibold text-foreground">
-              {health ? `${health.llm_provider} (${health.llm_model})` : "Checking…"}
-            </div>
+      {/* 2. Runtime Connection Status */}
+      <section className="rounded-xl border border-border bg-card overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
+          <div>
+            <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
+              <Cpu className="h-4 w-4 text-primary" aria-hidden="true" />
+              Runtime Connection Status
+            </h2>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              Verified live from <code className="font-mono">/health</code> at{" "}
+              <code className="font-mono text-foreground">{foundrApi.baseUrl}</code>
+            </p>
           </div>
-          <div className="rounded-md border border-border bg-muted/40 p-3">
-            <div className="text-muted-foreground">Web Research (Tavily)</div>
-            <div className="mt-1 font-mono font-semibold text-foreground">
-              {health ? (health.tavily_configured ? "Configured" : "Not configured") : "Checking…"}
-            </div>
-          </div>
-          <div className="rounded-md border border-border bg-muted/40 p-3">
-            <div className="text-muted-foreground">Persistence & Checkpointer</div>
-            <div className="mt-1 font-mono font-semibold text-foreground">
-              {health
-                ? health.postgres_configured
-                  ? "PostgreSQL (Persistent)"
-                  : "In-Memory (Local Dev)"
-                : "Checking…"}
-            </div>
-          </div>
-          <div className="rounded-md border border-border bg-muted/40 p-3">
-            <div className="text-muted-foreground">Backend Endpoint</div>
-            <div className="mt-1 font-mono font-semibold text-foreground truncate">
-              {foundrApi.baseUrl}
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Methodology Link */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />
-            AI Disclosure & Responsible AI Methodology
-          </CardTitle>
-          <CardDescription className="text-xs">
-            View full model disclosures, citation verification rules, and human approval safeguards.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/methodology">Open Full Methodology & AI Disclosure</Link>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={checkConnection}
+            disabled={connection.kind === "loading"}
+          >
+            <RefreshCw
+              className={`h-3.5 w-3.5 mr-1.5 ${
+                connection.kind === "loading" ? "animate-spin" : ""
+              }`}
+            />
+            Check Now
           </Button>
-        </CardContent>
-      </Card>
+        </div>
+
+        <div className="p-5 space-y-4">
+          {connection.kind === "loading" && (
+            <div className="flex items-center gap-2.5 rounded-md border border-border bg-muted/40 px-3.5 py-3 text-xs text-muted-foreground">
+              <Loader2 className="h-4 w-4 animate-spin text-primary shrink-0" />
+              Contacting backend readiness endpoint…
+            </div>
+          )}
+
+          {connection.kind === "unavailable" && (
+            <Alert variant="destructive">
+              <WifiOff className="h-4 w-4" />
+              <AlertTitle>Backend API Unavailable</AlertTitle>
+              <AlertDescription className="text-xs">
+                {connection.message} Integrations cannot be marked connected until{" "}
+                <code className="font-mono">/health</code> responds.
+              </AlertDescription>
+            </Alert>
+          )}
+
+          {connection.kind === "error" && (
+            <Alert variant="destructive">
+              <AlertCircle className="h-4 w-4" />
+              <AlertTitle>Health Check Error</AlertTitle>
+              <AlertDescription className="text-xs">{connection.message}</AlertDescription>
+            </Alert>
+          )}
+
+          {connection.kind === "connected" && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-emerald-300/80 dark:border-emerald-800/70 bg-emerald-50/70 dark:bg-emerald-950/30 px-3.5 py-2.5 text-xs text-emerald-900 dark:text-emerald-300">
+              <span className="inline-flex items-center gap-2 font-medium">
+                <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
+                Connected to {connection.data.service} v{connection.data.version} (
+                {connection.data.environment})
+              </span>
+              <span className="font-mono text-[11px] opacity-85">
+                {new Date(connection.data.timestamp).toLocaleTimeString()}
+              </span>
+            </div>
+          )}
+
+          <div className="grid gap-px rounded-lg border border-border bg-border sm:grid-cols-2 overflow-hidden text-xs">
+            <div className="bg-background/60 p-3.5">
+              <div className="text-muted-foreground">Reasoning LLM</div>
+              <div className="mt-1 font-mono font-semibold text-foreground">
+                {connection.kind === "loading"
+                  ? "Checking…"
+                  : healthData
+                    ? `${healthData.llm_provider} (${healthData.llm_model}) · ${
+                        llmReady ? "Configured" : "Key Missing"
+                      }`
+                    : "Unverified (backend offline)"}
+              </div>
+            </div>
+
+            <div className="bg-background/60 p-3.5">
+              <div className="text-muted-foreground">Web Search (Tavily)</div>
+              <div className="mt-1 font-mono font-semibold text-foreground">
+                {connection.kind === "loading"
+                  ? "Checking…"
+                  : healthData
+                    ? healthData.tavily_configured
+                      ? "Configured"
+                      : "Key Missing"
+                    : "Unverified (backend offline)"}
+              </div>
+            </div>
+
+            <div className="bg-background/60 p-3.5">
+              <div className="text-muted-foreground">Persistence &amp; Checkpointer</div>
+              <div className="mt-1 font-mono font-semibold text-foreground">
+                {connection.kind === "loading"
+                  ? "Checking…"
+                  : healthData
+                    ? healthData.postgres_configured
+                      ? "Supabase PostgreSQL"
+                      : "In-Memory (Local Dev)"
+                    : "Unverified (backend offline)"}
+              </div>
+            </div>
+
+            <div className="bg-background/60 p-3.5">
+              <div className="text-muted-foreground">API Endpoint</div>
+              <div className="mt-1 font-mono font-semibold text-foreground truncate">
+                {foundrApi.baseUrl}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. AI Disclosure & Methodology */}
+      <section className="rounded-xl border border-border bg-card overflow-hidden">
+        <div className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1">
+            <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
+              <ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />
+              AI Disclosure &amp; Methodology
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              Review free-tier/open-weight model disclosures, deterministic URL checks, and human
+              governance safeguards.
+            </p>
+          </div>
+          <Button asChild variant="outline" size="sm" className="shrink-0">
+            <Link href="/methodology">Open Methodology</Link>
+          </Button>
+        </div>
+      </section>
     </div>
   );
 }

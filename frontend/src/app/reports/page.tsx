@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { foundrApi } from "@/lib/api";
 import type { ResearchRunStatus } from "@/lib/types";
 
@@ -57,22 +56,25 @@ export default function ReportsIndexPage() {
   }, []);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 space-y-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-border pb-5">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">Reports</h1>
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
+            Decision Archive
+          </p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground">Reports</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Human-approved venture intelligence reports ready for reading and export.
+            Human-approved venture strategy documents ready for review and Markdown or JSON export.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <Button variant="outline" size="sm" onClick={refreshReports} disabled={loading}>
-            <RefreshCw className={`h-4 w-4 mr-1.5 ${loading ? "animate-spin" : ""}`} />
+            <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${loading ? "animate-spin" : ""}`} />
             Refresh
           </Button>
           <Button asChild size="sm">
             <Link href="/new">
-              <Plus className="h-4 w-4 mr-1.5" />
+              <Plus className="h-3.5 w-3.5 mr-1.5" />
               New Research
             </Link>
           </Button>
@@ -88,71 +90,70 @@ export default function ReportsIndexPage() {
       )}
 
       {loading ? (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="space-y-3">
           {[0, 1].map((i) => (
-            <div key={i} className="h-32 rounded-lg border border-border bg-muted/40 animate-pulse" />
+            <div key={i} className="h-24 rounded-xl border border-border bg-card animate-pulse" />
           ))}
         </div>
       ) : completedRuns.length === 0 ? (
-        <Card>
-          <CardContent className="py-12 text-center">
-            <FileBarChart2
-              className="mx-auto h-7 w-7 text-muted-foreground/60"
-              aria-hidden="true"
-            />
-            <p className="mt-3 text-sm font-medium text-foreground">No strategy reports yet</p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Reports are created only after you review and approve research findings.
-            </p>
-            <Button asChild size="sm" className="mt-4">
-              <Link href="/new">Start Research</Link>
-            </Button>
-          </CardContent>
-        </Card>
+        <div className="rounded-xl border border-border bg-card py-12 px-4 text-center">
+          <FileBarChart2
+            className="mx-auto h-7 w-7 text-muted-foreground/60"
+            aria-hidden="true"
+          />
+          <p className="mt-3 text-sm font-medium text-foreground">No strategy reports yet</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Reports are created only after you review and approve research findings.
+          </p>
+          <Button asChild size="sm" className="mt-4">
+            <Link href="/new">Start Research</Link>
+          </Button>
+        </div>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="divide-y divide-border rounded-xl border border-border bg-card overflow-hidden">
           {completedRuns.map((run) => (
-            <Card key={run.report_id}>
-              <CardHeader className="pb-3">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <CardTitle className="text-base truncate">
-                      {run.venture?.name || "Approved Strategy Report"}
-                    </CardTitle>
-                    <CardDescription className="text-xs mt-0.5">
-                      {run.venture
-                        ? `${run.venture.industry} · ${run.venture.geography}`
-                        : "Human-approved report"}
-                    </CardDescription>
-                  </div>
-                  <span className="inline-flex items-center gap-1 rounded-md border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-900 dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-300">
+            <div
+              key={run.report_id}
+              className="p-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between hover:bg-muted/25 transition-colors"
+            >
+              <div className="min-w-0 space-y-1">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <h2 className="text-base font-semibold text-foreground truncate">
+                    {run.venture?.name || "Approved Strategy Report"}
+                  </h2>
+                  <span className="inline-flex items-center gap-1 rounded-md border border-emerald-300/80 bg-emerald-50/90 px-2 py-0.5 text-[11px] font-medium text-emerald-900 dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-300">
                     <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                     Approved
                   </span>
+                  {run.is_demo_fixture && (
+                    <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-amber-900 dark:bg-amber-950/60 dark:text-amber-300">
+                      Sample
+                    </span>
+                  )}
                 </div>
-              </CardHeader>
-              <CardContent className="flex flex-wrap items-center justify-between gap-3 text-xs pt-0">
-                <span className="text-muted-foreground">
-                  Generated {new Date(run.updated_at).toLocaleDateString()}
-                </span>
-                <div className="flex items-center gap-3">
-                  <a
-                    href={foundrApi.reportJsonExportUrl(run.report_id!)}
-                    className="inline-flex items-center gap-1 font-medium text-muted-foreground hover:text-foreground hover:underline"
-                  >
-                    <Download className="h-3.5 w-3.5" />
+                <p className="text-xs text-muted-foreground">
+                  {run.venture
+                    ? `${run.venture.industry} · ${run.venture.geography}`
+                    : "Human-approved strategy document"}{" "}
+                  · Generated {new Date(run.updated_at).toLocaleDateString()}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <Button asChild variant="outline" size="sm">
+                  <a href={foundrApi.reportJsonExportUrl(run.report_id!)}>
+                    <Download className="h-3.5 w-3.5 mr-1.5" />
                     JSON
                   </a>
-                  <Link
-                    href={`/reports/${run.report_id}`}
-                    className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
-                  >
+                </Button>
+                <Button asChild size="sm">
+                  <Link href={`/reports/${run.report_id}`}>
                     Open Report
-                    <ArrowRight className="h-3.5 w-3.5" />
+                    <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
                   </Link>
-                </div>
-              </CardContent>
-            </Card>
+                </Button>
+              </div>
+            </div>
           ))}
         </div>
       )}
