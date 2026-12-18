@@ -214,3 +214,143 @@ def test_healthz_liveness_endpoint_returns_minimal_ok(test_settings):
         assert set(resp.json().keys()) == {"status"}
         assert "X-Request-ID" in resp.headers
 
+
+def test_lifespan_starts_fast_when_postgres_unreachable_and_surfaces_503(test_settings, monkeypatch):
+    from contextlib import asynccontextmanager
+
+    from psycopg_pool import AsyncConnectionPool
+
+    async def _noop_open(self, *args, **kwargs):
+        return None
+
+    async def _noop_close(self, *args, **kwargs):
+        return None
+
+    @asynccontextmanager
+    async def _failing_connection(self, *args, **kwargs):
+        raise RuntimeError(
+            "failed connecting to postgresql://postgres:TopSecretPass999@192.0.2.1:5432/postgres"
+        )
+        yield  # pragma: no cover
+
+    monkeypatch.setattr(AsyncConnectionPool, "open", _noop_open)
+    monkeypatch.setattr(AsyncConnectionPool, "close", _noop_close)
+    monkeypatch.setattr(AsyncConnectionPool, "connection", _failing_connection)
+
+    pg_settings = test_settings.model_copy(
+        update={
+            "environment": "production",
+            "database_url": "postgresql://postgres:TopSecretPass999@192.0.2.1:5432/postgres",
+        }
+    )
+    app = create_app(
+        settings=pg_settings,
+        llm_factory=lambda: FakeLLMProvider(),
+        search_factory=lambda: FakeSearchProvider(),
+    )
+
+    started = time.perf_counter()
+    with TestClient(app) as client:
+        healthz = client.get("/healthz")
+        elapsed = time.perf_counter() - started
+        assert healthz.status_code == 200
+        assert healthz.json() == {"status": "ok"}
+        assert elapsed < 2.0
+
+        health = client.get("/health")
+        assert health.status_code == 200
+        assert health.json()["postgres_configured"] is True
+
+        projects = client.get("/api/v1/projects")
+        assert projects.status_code == 503
+        assert projects.json()["error"]["code"] == "DATABASE_UNAVAILABLE"
+        assert "TopSecretPass999" not in projects.text
+
+        start_resp = client.post(
+            "/api/v1/research/start",
+            json={
+                "use_demo_fixture": True,
+                "venture": {
+                    "name": "DbDownVenture",
+                    "idea": "Verify start_research surfaces DB error instead of silently falling back.",
+                    "industry": "DevTools",
+                    "geography": "USA",
+                    "target_customers": "Founders",
+                },
+            },
+        )
+        assert start_resp.status_code == 503
+        assert start_resp.json()["error"]["code"] == "DATABASE_UNAVAILABLE"
+        assert "TopSecretPass999" not in start_resp.text
+
+
+def test_postgres_ensure_ready_skips_ddl_when_tables_already_exist():
+    import asyncio
+    from contextlib import asynccontextmanager
+
+    from app.db.repository import PostgresRepository
+
+    queries: list[str] = []
+
+    class _Cur:
+        def __init__(self, row: dict):
+            self._row = row
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return False
+
+        async def execute(self, sql: str):
+            queries.append(sql)
+
+        async def fetchone(self):
+            return self._row
+
+    class _Conn:
+        def __init__(self, row: dict):
+            self._row = row
+
+        def cursor(self, row_factory=None):
+            return _Cur(self._row)
+
+        async def execute(self, sql: str):
+            queries.append(sql)
+
+    class _Pool:
+        def __init__(self, row: dict):
+            self._row = row
+
+        @asynccontextmanager
+        async def connection(self):
+            yield _Conn(self._row)
+
+    async def _run():
+        existing_repo = PostgresRepository("postgresql://u:p@localhost:5432/db", pool=_Pool({
+            "has_projects": True,
+            "has_runs": True,
+            "has_results": True,
+            "has_reviews": True,
+            "has_reports": True,
+        }))
+        await existing_repo.ensure_ready()
+        await existing_repo.ensure_ready()
+        assert len(queries) == 1
+        assert "to_regclass('projects')" in queries[0]
+
+        queries.clear()
+        missing_repo = PostgresRepository("postgresql://u:p@localhost:5432/db", pool=_Pool({
+            "has_projects": True,
+            "has_runs": True,
+            "has_results": True,
+            "has_reviews": True,
+            "has_reports": False,
+        }))
+        await missing_repo.ensure_ready()
+        assert len(queries) == 2
+        assert "CREATE TABLE IF NOT EXISTS projects" in queries[1]
+
+    asyncio.run(_run())
+
+

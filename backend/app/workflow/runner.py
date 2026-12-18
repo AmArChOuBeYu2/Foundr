@@ -1,7 +1,7 @@
 """Workflow service coordinating background research runs and idempotent human-review resumes."""
 
 import asyncio
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
@@ -28,12 +28,14 @@ class WorkflowService:
         settings: Settings,
         repo: ResearchRepository,
         checkpointer,
+        ensure_ready: Callable[[], Awaitable[None]] | None = None,
         llm_factory: Callable[[], LLMProvider] | None = None,
         search_factory: Callable[[], WebSearchProvider] | None = None,
     ) -> None:
         self.settings = settings
         self.repo = repo
         self.checkpointer = checkpointer
+        self._ensure_ready = ensure_ready
         self.llm_factory = llm_factory or (lambda: get_llm_provider(self.settings))
         self.search_factory = search_factory or (lambda: get_search_provider(self.settings))
         self.graph = build_research_graph(
@@ -51,6 +53,9 @@ class WorkflowService:
             # Fail fast with MissingAPIKeyError if required keys are not configured.
             self.llm_factory()
             self.search_factory()
+
+        if self._ensure_ready is not None:
+            await self._ensure_ready()
 
         if payload.project_id is not None:
             project = await self.repo.get_project(payload.project_id)
@@ -142,6 +147,8 @@ class WorkflowService:
             raise WorkflowConflictError("A review submission for this research run is already in progress.")
 
         async with lock:
+            if self._ensure_ready is not None:
+                await self._ensure_ready()
             run = await self.repo.get_run(run_id)
             if run.status != "awaiting_human_review":
                 raise WorkflowConflictError(

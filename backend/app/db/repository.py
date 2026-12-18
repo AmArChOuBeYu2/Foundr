@@ -11,7 +11,8 @@ from uuid import UUID, uuid4
 from psycopg.rows import dict_row
 from psycopg_pool import AsyncConnectionPool
 
-from app.core.errors import ResourceNotFoundError
+from app.core.errors import DatabaseUnavailableError, ResourceNotFoundError
+from app.core.logging import configure_logging, redact_secrets
 from app.schemas.report import VentureReport
 from app.schemas.research import (
     AgentResult,
@@ -24,9 +25,14 @@ from app.schemas.research import (
 from app.schemas.review import HumanReview
 from app.schemas.venture import ProjectCreate, ProjectResponse
 
+logger = configure_logging()
+
 
 class ResearchRepository(ABC):
     """Abstract async repository shared by local in-memory and Supabase Postgres backends."""
+
+    async def ensure_ready(self) -> None:
+        """Verify repository initialization and schema readiness before database operations."""
 
     @abstractmethod
     async def create_project(self, data: ProjectCreate) -> ProjectResponse: ...
@@ -247,41 +253,91 @@ class PostgresRepository(ResearchRepository):
 
     def __init__(self, dsn: str, *, pool: AsyncConnectionPool | None = None) -> None:
         self._owns_pool = pool is None
+        self._pool_opened = pool is not None
+        self._initialized = False
+        self._init_lock = asyncio.Lock()
         self._pool = pool or AsyncConnectionPool(
             conninfo=dsn,
-            min_size=1,
+            min_size=0,
             max_size=5,
-            timeout=15.0,
+            timeout=8.0,
             max_idle=300.0,
             check=AsyncConnectionPool.check_connection,
             open=False,
-            kwargs={"autocommit": True, "prepare_threshold": None},
+            kwargs={"autocommit": True, "prepare_threshold": None, "connect_timeout": 5},
         )
 
+    @property
+    def pool(self) -> AsyncConnectionPool:
+        """Expose the underlying async connection pool for shared persistence/checkpointing."""
+        return self._pool
+
+    async def _ensure_pool_open(self) -> None:
+        if not self._owns_pool or self._pool_opened:
+            return
+        proactor = getattr(asyncio, "ProactorEventLoop", None)
+        if proactor is not None and isinstance(asyncio.get_running_loop(), proactor):
+            raise RuntimeError(
+                "Psycopg async pool requires SelectorEventLoop on Windows. "
+                "Start with 'uvicorn app.main:app --reload' or 'python -m app'."
+            )
+        await self._pool.open()
+        self._pool_opened = True
+
+    async def ensure_ready(self) -> None:
+        """Lazily open the pool and ensure all application tables exist without redundant DDL."""
+        if self._initialized:
+            return
+        async with self._init_lock:
+            if self._initialized:
+                return
+            try:
+                await self._ensure_pool_open()
+                async with self._pool.connection() as conn:
+                    async with conn.cursor(row_factory=dict_row) as cur:
+                        await cur.execute(
+                            """
+                            SELECT
+                                to_regclass('projects') IS NOT NULL AS has_projects,
+                                to_regclass('research_runs') IS NOT NULL AS has_runs,
+                                to_regclass('agent_results') IS NOT NULL AS has_results,
+                                to_regclass('human_reviews') IS NOT NULL AS has_reviews,
+                                to_regclass('reports') IS NOT NULL AS has_reports
+                            """
+                        )
+                        row = await cur.fetchone()
+                    if not row or not all(row.values()):
+                        schema_path = Path(__file__).with_name("schema.sql")
+                        sql = schema_path.read_text(encoding="utf-8")
+                        await conn.execute(sql)
+                self._initialized = True
+            except Exception as exc:
+                safe_msg = redact_secrets(str(exc))
+                logger.error("PostgreSQL repository initialization failed: %s", safe_msg)
+                raise DatabaseUnavailableError(safe_msg) from exc
+
     async def open(self) -> None:
-        if self._owns_pool:
-            proactor = getattr(asyncio, "ProactorEventLoop", None)
-            if proactor is not None and isinstance(asyncio.get_running_loop(), proactor):
-                raise RuntimeError(
-                    "Psycopg async pool requires SelectorEventLoop on Windows. "
-                    "Start with 'uvicorn app.main:app --reload' or 'python -m app'."
-                )
-            await self._pool.open()
+        await self._ensure_pool_open()
         schema_path = Path(__file__).with_name("schema.sql")
         sql = schema_path.read_text(encoding="utf-8")
         try:
             async with self._pool.connection() as conn:
                 await conn.execute(sql)
+            self._initialized = True
         except Exception:
-            if self._owns_pool:
+            if self._owns_pool and self._pool_opened:
                 await self._pool.close()
+                self._pool_opened = False
             raise
 
     async def close(self) -> None:
-        if self._owns_pool:
+        self._initialized = False
+        if self._owns_pool and self._pool_opened:
             await self._pool.close()
+            self._pool_opened = False
 
     async def create_project(self, data: ProjectCreate) -> ProjectResponse:
+        await self.ensure_ready()
         now = datetime.now(UTC)
         proj_id = uuid4()
         async with self._pool.connection() as conn:
@@ -310,6 +366,7 @@ class PostgresRepository(ResearchRepository):
         return ProjectResponse(id=proj_id, created_at=now, updated_at=now, **data.model_dump())
 
     async def list_projects(self) -> list[ProjectResponse]:
+        await self.ensure_ready()
         async with self._pool.connection() as conn, conn.cursor(row_factory=dict_row) as cur:
                 await cur.execute(
                     """
@@ -329,6 +386,7 @@ class PostgresRepository(ResearchRepository):
         return [self._row_to_project(row) for row in rows]
 
     async def get_project(self, project_id: UUID) -> ProjectResponse:
+        await self.ensure_ready()
         async with self._pool.connection() as conn, conn.cursor(row_factory=dict_row) as cur:
                 await cur.execute(
                     """
@@ -351,6 +409,7 @@ class PostgresRepository(ResearchRepository):
         return self._row_to_project(row)
 
     async def create_run(self, run: ResearchRunStatus) -> ResearchRunStatus:
+        await self.ensure_ready()
         agents_json = json.dumps({k: v.model_dump(mode="json") for k, v in run.agents.items()})
         async with self._pool.connection() as conn:
             await conn.execute(
@@ -380,6 +439,7 @@ class PostgresRepository(ResearchRepository):
         return run
 
     async def get_run(self, run_id: UUID) -> ResearchRunStatus:
+        await self.ensure_ready()
         async with self._pool.connection() as conn, conn.cursor(row_factory=dict_row) as cur:
                 await cur.execute(
                     """
@@ -399,6 +459,7 @@ class PostgresRepository(ResearchRepository):
         return self._row_to_run(row)
 
     async def list_runs(self, limit: int = 25) -> list[ResearchRunStatus]:
+        await self.ensure_ready()
         async with self._pool.connection() as conn, conn.cursor(row_factory=dict_row) as cur:
                 await cur.execute(
                     """
@@ -426,6 +487,7 @@ class PostgresRepository(ResearchRepository):
         error_message: str | None = None,
         revision_count: int | None = None,
     ) -> ResearchRunStatus:
+        await self.ensure_ready()
         now = datetime.now(UTC)
         async with self._pool.connection() as conn:
             await conn.execute(
@@ -443,6 +505,7 @@ class PostgresRepository(ResearchRepository):
         return await self.get_run(run_id)
 
     async def update_agent_state(self, run_id: UUID, agent_state: AgentRunState) -> None:
+        await self.ensure_ready()
         now = datetime.now(UTC)
         async with self._pool.connection() as conn:
             await conn.execute(
@@ -466,6 +529,7 @@ class PostgresRepository(ResearchRepository):
             )
 
     async def upsert_agent_result(self, run_id: UUID, result: AgentResult) -> None:
+        await self.ensure_ready()
         now = datetime.now(UTC)
         async with self._pool.connection() as conn:
             await conn.execute(
@@ -497,6 +561,7 @@ class PostgresRepository(ResearchRepository):
             )
 
     async def get_agent_results(self, run_id: UUID) -> dict[AgentType, AgentResult]:
+        await self.ensure_ready()
         await self.get_run(run_id)
         async with self._pool.connection() as conn, conn.cursor(row_factory=dict_row) as cur:
                 await cur.execute(
@@ -507,6 +572,7 @@ class PostgresRepository(ResearchRepository):
         return {row["agent_type"]: AgentResult.model_validate(row["payload"]) for row in rows}
 
     async def add_human_review(self, review: HumanReview) -> HumanReview:
+        await self.ensure_ready()
         async with self._pool.connection() as conn:
             await conn.execute(
                 """
@@ -531,6 +597,7 @@ class PostgresRepository(ResearchRepository):
         return review
 
     async def get_human_reviews(self, run_id: UUID) -> list[HumanReview]:
+        await self.ensure_ready()
         async with self._pool.connection() as conn, conn.cursor(row_factory=dict_row) as cur:
                 await cur.execute(
                     "SELECT * FROM human_reviews WHERE research_run_id = %s ORDER BY decided_at DESC",
@@ -540,6 +607,7 @@ class PostgresRepository(ResearchRepository):
         return [HumanReview.model_validate(row) for row in rows]
 
     async def save_report(self, report: VentureReport) -> VentureReport:
+        await self.ensure_ready()
         async with self._pool.connection() as conn:
             await conn.execute(
                 """
@@ -570,6 +638,7 @@ class PostgresRepository(ResearchRepository):
         return report
 
     async def get_report(self, report_id: UUID) -> VentureReport:
+        await self.ensure_ready()
         async with self._pool.connection() as conn, conn.cursor(row_factory=dict_row) as cur:
                 await cur.execute("SELECT payload FROM reports WHERE id = %s", (report_id,))
                 row = await cur.fetchone()
@@ -578,6 +647,7 @@ class PostgresRepository(ResearchRepository):
         return VentureReport.model_validate(row["payload"])
 
     async def get_report_by_run(self, run_id: UUID) -> VentureReport | None:
+        await self.ensure_ready()
         async with self._pool.connection() as conn, conn.cursor(row_factory=dict_row) as cur:
                 await cur.execute("SELECT payload FROM reports WHERE research_run_id = %s", (run_id,))
                 row = await cur.fetchone()

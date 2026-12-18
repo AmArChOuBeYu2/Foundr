@@ -66,3 +66,18 @@ class ResourceNotFoundError(FoundrError):
             code="NOT_FOUND",
             status_code=404,
         )
+
+
+class DatabaseUnavailableError(FoundrError):
+    """Raised when PostgreSQL persistence or checkpointing fails to initialize or connect."""
+
+    def __init__(self, detail: str = "") -> None:
+        msg = "PostgreSQL persistence is currently unavailable."
+        if detail:
+            msg = f"{msg} ({detail})"
+        super().__init__(
+            message=msg,
+            code="DATABASE_UNAVAILABLE",
+            status_code=503,
+        )
+

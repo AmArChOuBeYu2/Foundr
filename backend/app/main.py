@@ -1,5 +1,6 @@
 """FastAPI application factory, middleware, error handling, and lifecycle management."""
 
+import asyncio
 from collections.abc import Callable
 from contextlib import asynccontextmanager
 from uuid import uuid4
@@ -13,10 +14,10 @@ from app.api.v1.projects import router as projects_router
 from app.api.v1.reports import router as reports_router
 from app.api.v1.research import router as research_router
 from app.core.config import Settings, get_settings
-from app.core.errors import FoundrError
+from app.core.errors import DatabaseUnavailableError, FoundrError
 from app.core.logging import configure_logging, redact_secrets
 from app.core.security import SlidingWindowRateLimiter
-from app.db.checkpointer import create_checkpointer
+from app.db.checkpointer import create_checkpointer, setup_checkpointer_idempotent
 from app.db.repository import InMemoryRepository, PostgresRepository, ResearchRepository
 from app.providers.llm import LLMProvider
 from app.providers.search import WebSearchProvider
@@ -39,21 +40,53 @@ def create_app(
     async def lifespan(app_instance: FastAPI):
         repo: ResearchRepository
         pg_repo: PostgresRepository | None = None
+        init_task: asyncio.Task[None] | None = None
+        init_lock = asyncio.Lock()
+        persistence_ready = False
+
         try:
             if repo_override is not None:
                 repo = repo_override
             elif cfg.use_postgres:
                 pg_repo = PostgresRepository(cfg.database_url)
-                await pg_repo.open()
                 repo = pg_repo
             else:
                 repo = InMemoryRepository()
 
-            async with create_checkpointer(cfg) as checkpointer:
+            shared_pool = pg_repo.pool if pg_repo is not None else None
+            async with create_checkpointer(cfg, pool=shared_pool, defer_setup=True) as checkpointer:
+                async def ensure_persistence_ready() -> None:
+                    nonlocal persistence_ready
+                    if persistence_ready:
+                        return
+                    async with init_lock:
+                        if persistence_ready:
+                            return
+                        try:
+                            if pg_repo is not None:
+                                await pg_repo.ensure_ready()
+                            await setup_checkpointer_idempotent(checkpointer)
+                            persistence_ready = True
+                        except FoundrError:
+                            raise
+                        except Exception as exc:
+                            safe = redact_secrets(str(exc)) or type(exc).__name__
+                            raise DatabaseUnavailableError(safe) from exc
+
+                async def bootstrap_persistence() -> None:
+                    try:
+                        await ensure_persistence_ready()
+                    except FoundrError as exc:
+                        logger.error(
+                            "PostgreSQL startup initialization failed: %s",
+                            redact_secrets(str(exc)),
+                        )
+
                 workflow = WorkflowService(
                     settings=cfg,
                     repo=repo,
                     checkpointer=checkpointer,
+                    ensure_ready=ensure_persistence_ready if pg_repo is not None else None,
                     llm_factory=llm_factory,
                     search_factory=search_factory,
                 )
@@ -64,9 +97,16 @@ def create_app(
                     max_requests=cfg.rate_limit_research_per_minute,
                     window_seconds=60,
                 )
+
+                if pg_repo is not None:
+                    init_task = asyncio.create_task(bootstrap_persistence())
+
                 try:
                     yield
                 finally:
+                    if init_task is not None and not init_task.done():
+                        init_task.cancel()
+                        await asyncio.gather(init_task, return_exceptions=True)
                     await workflow.shutdown()
         finally:
             if pg_repo is not None:
