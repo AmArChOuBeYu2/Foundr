@@ -199,3 +199,18 @@ def test_api_rate_limit_enforced_on_research_start(test_settings):
         assert client.post("/api/v1/research/start", json=payload).status_code == 202
         blocked = client.post("/api/v1/research/start", json=payload)
         assert blocked.status_code == 429
+
+
+def test_healthz_liveness_endpoint_returns_minimal_ok(test_settings):
+    app = create_app(
+        settings=test_settings,
+        llm_factory=lambda: FakeLLMProvider(),
+        search_factory=lambda: FakeSearchProvider(),
+    )
+    with TestClient(app) as client:
+        resp = client.get("/healthz")
+        assert resp.status_code == 200
+        assert resp.json() == {"status": "ok"}
+        assert set(resp.json().keys()) == {"status"}
+        assert "X-Request-ID" in resp.headers
+

@@ -1,6 +1,7 @@
 """Health check endpoint reporting safe integration readiness."""
 
 from datetime import UTC, datetime
+from typing import Literal
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
@@ -9,6 +10,12 @@ from app.api.deps import get_app_settings
 from app.core.config import Settings
 
 router = APIRouter(tags=["health"])
+
+
+class LivenessResponse(BaseModel):
+    """Minimal liveness payload without infrastructure or configuration details."""
+
+    status: Literal["ok"] = "ok"
 
 
 class HealthResponse(BaseModel):
@@ -24,6 +31,12 @@ class HealthResponse(BaseModel):
     tavily_configured: bool
     postgres_configured: bool
     timestamp: datetime
+
+
+@router.get("/healthz", response_model=LivenessResponse)
+async def healthz_check() -> LivenessResponse:
+    """Return lightweight liveness confirmation for hosting platform probes."""
+    return LivenessResponse(status="ok")
 
 
 @router.get("/health", response_model=HealthResponse)

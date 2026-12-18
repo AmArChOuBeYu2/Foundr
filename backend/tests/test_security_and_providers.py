@@ -185,8 +185,48 @@ def test_security_headers_present_on_api_responses(test_settings):
         search_factory=lambda: FakeSearchProvider(),
     )
     with TestClient(app) as client:
-        resp = client.get("/health")
-        assert resp.status_code == 200
-        assert resp.headers.get("X-Content-Type-Options") == "nosniff"
-        assert resp.headers.get("Referrer-Policy") == "strict-origin-when-cross-origin"
-        assert resp.headers.get("X-Request-ID")
+        for path in ("/health", "/healthz"):
+            resp = client.get(path)
+            assert resp.status_code == 200
+            assert resp.headers.get("X-Content-Type-Options") == "nosniff"
+            assert resp.headers.get("Referrer-Policy") == "strict-origin-when-cross-origin"
+            assert resp.headers.get("X-Request-ID")
+
+
+def test_cors_allows_deployed_vercel_origin_and_normalizes_config(test_settings):
+    normalized_cfg = test_settings.model_copy(
+        update={"frontend_origin": ' "https://foundr-gules.vercel.app/", http://localhost:3000 '}
+    )
+    assert normalized_cfg.allowed_origins == [
+        "https://foundr-gules.vercel.app",
+        "http://localhost:3000",
+    ]
+    assert "https://foundr-gules.vercel.app" in Settings(_env_file=None).allowed_origins
+
+    app = create_app(
+        settings=normalized_cfg,
+        llm_factory=lambda: FakeLLMProvider(),
+        search_factory=lambda: FakeSearchProvider(),
+    )
+    with TestClient(app) as client:
+        preflight = client.options(
+            "/health",
+            headers={
+                "Origin": "https://foundr-gules.vercel.app",
+                "Access-Control-Request-Method": "GET",
+                "Access-Control-Request-Headers": "Content-Type",
+            },
+        )
+        assert preflight.status_code == 200
+        assert preflight.headers.get("access-control-allow-origin") == "https://foundr-gules.vercel.app"
+
+        disallowed = client.options(
+            "/health",
+            headers={
+                "Origin": "https://untrusted.example.com",
+                "Access-Control-Request-Method": "GET",
+            },
+        )
+        assert disallowed.status_code == 400
+        assert disallowed.headers.get("access-control-allow-origin") is None
+

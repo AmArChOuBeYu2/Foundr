@@ -42,7 +42,7 @@ class Settings(BaseSettings):
     database_url: str = ""
 
     # Security and CORS
-    frontend_origin: str = "http://localhost:3000"
+    frontend_origin: str = "http://localhost:3000,https://foundr-gules.vercel.app"
     rate_limit_research_per_minute: int = Field(default=10, ge=1, le=120)
     request_timeout_seconds: float = Field(default=45.0, ge=5.0, le=180.0)
 
@@ -73,8 +73,12 @@ class Settings(BaseSettings):
     @property
     def allowed_origins(self) -> list[str]:
         """Parse comma-separated allowed CORS origins."""
-        origins = [origin.strip().rstrip("/") for origin in self.frontend_origin.split(",") if origin.strip()]
-        return origins or ["http://localhost:3000"]
+        origins = []
+        for raw_origin in self.frontend_origin.split(","):
+            cleaned = raw_origin.strip().strip("\"'").rstrip("/")
+            if cleaned and cleaned not in origins:
+                origins.append(cleaned)
+        return origins or ["http://localhost:3000", "https://foundr-gules.vercel.app"]
 
     @property
     def use_postgres(self) -> bool:
